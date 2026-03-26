@@ -214,7 +214,8 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
                   afterTitle: items => {
                     const {index} = items[0];
                     const data = dataset[index];
-                    return '\n' + data.commit.message + '\n\n' + data.commit.timestamp + ' committed by @' + data.commit.committer.username + '\n';
+                    const date = data.commit.timestamp ? data.commit.timestamp + ' ' : '';
+                    return '\n' + data.commit.message + '\n\n' + date + 'committed by @' + data.commit.committer.username + '\n';
                   },
                   label: item => {
                     let label = item.value;

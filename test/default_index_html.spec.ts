@@ -64,4 +64,40 @@ describe('DEFAULT_INDEX_HTML', function () {
             expect(open).toHaveBeenCalledWith(url, '_blank');
         });
     });
+
+    describe('tooltip', function () {
+        function renderTooltipTitle(timestamp?: string) {
+            const entry = {
+                commit: {
+                    id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                    url: '',
+                    message: 'add output.json',
+                    timestamp,
+                    committer: { username: 'user' },
+                },
+                date: 0,
+                tool: 'pytest',
+                benches: [{ name: 'bench', value: 1, unit: 'iter/sec' }],
+            };
+            const element = () => ({ appendChild: jest.fn() });
+            const Chart = jest.fn();
+            vm.runInNewContext(cheerio.load(DEFAULT_INDEX_HTML)('#main-script').html() as string, {
+                window: { BENCHMARK_DATA: { lastUpdate: 0, repoUrl: '', entries: { Benchmark: [entry] } } },
+                document: { getElementById: element, createElement: element },
+                Chart,
+            });
+            return Chart.mock.calls[0][1].options.tooltips.callbacks.afterTitle([{ index: 0 }]);
+        }
+
+        it('shows the commit date before the committer', function () {
+            A.equal(
+                renderTooltipTitle('2024-01-15T10:30:00Z'),
+                '\nadd output.json\n\n2024-01-15T10:30:00Z committed by @user\n',
+            );
+        });
+
+        it('shows only the committer when the commit has no date', function () {
+            A.equal(renderTooltipTitle(undefined), '\nadd output.json\n\ncommitted by @user\n');
+        });
+    });
 });
