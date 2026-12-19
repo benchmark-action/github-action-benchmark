@@ -6,5 +6,7 @@ module.exports = {
         },
     },
     preset: 'ts-jest',
+    transformIgnorePatterns: ['node_modules/(?!@mattbusel/throng-review/)'],
+    transform: { '^.+\\.mjs$': '<rootDir>/esmTransformer.js' },
     testEnvironment: 'node',
 };

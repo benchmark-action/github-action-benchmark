@@ -18,6 +18,7 @@ export interface Config {
     summaryAlways: boolean;
     saveDataFile: boolean;
     commentOnAlert: boolean;
+    benchmarkSource?: string;
     alertThreshold: number;
     failOnAlert: boolean;
     failThreshold: number;
@@ -284,6 +285,7 @@ export async function configFromJobInput(): Promise<Config> {
         commentOnAlert,
         alertThreshold,
         failOnAlert,
+        benchmarkSource: core.getInput('benchmark-source'),
         alertCommentCcUsers,
         externalDataJsonPath,
         maxItemsInChart,

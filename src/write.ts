@@ -4,6 +4,7 @@ import * as io from '@actions/io';
 import * as core from '@actions/core';
 import * as github from '@actions/github';
 import * as git from './git';
+import { benchmarkSourceNote } from './benchmarkSource';
 import { Benchmark, BenchmarkResult } from './extract';
 import { Config, ToolType } from './config';
 import { DEFAULT_INDEX_HTML } from './default_index_html';
@@ -284,7 +285,10 @@ async function handleAlert(benchName: string, curSuite: Benchmark, prevSuite: Be
     }
 
     core.debug(`Found ${alerts.length} alerts`);
-    const body = buildAlertComment(alerts, benchName, curSuite, prevSuite, alertThreshold, alertCommentCcUsers);
+    let body = buildAlertComment(alerts, benchName, curSuite, prevSuite, alertThreshold, alertCommentCcUsers);
+    if (config.benchmarkSource) {
+        body += await benchmarkSourceNote(config.benchmarkSource, prevSuite.commit.id, curSuite.commit.id);
+    }
     let message = body;
 
     if (commentOnAlert) {

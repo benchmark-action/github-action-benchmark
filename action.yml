@@ -70,6 +70,9 @@ inputs:
   fail-threshold:
     description: 'Threshold which determines if the current workflow fails. Format is the same as alert-threshold input. If this value is not specified, the same value as alert-threshold is used'
     required: false
+  benchmark-source:
+    description: 'Repository-relative benchmark file to check for workload changes when a regression triggers an alert'
+    required: false
   alert-comment-cc-users:
     description: 'Comma separated GitHub user names which start with @ (e.g. "@foo,@bar"). They will be mentioned in commit comment for alert.'
     required: false

@@ -460,6 +460,19 @@ If it is set to `true`, this action will leave a commit comment comparing the cu
 If it is set to `false`, this action will not save the current benchmark to the external data file.
 You can use this option to set up your action to compare the benchmarks between PR and base branch.
 
+#### `benchmark-source` (Optional)
+
+Set this to a single tracked benchmark file such as `benches/parse.rs`. When
+`comment-on-alert` or `fail-on-alert` detects a regression, the action checks
+whether that workload also changed between the baseline and current commits.
+It adds a note to the existing alert with the first added line, or the old
+line for a deletion-only change. This is a prompt to check comparability,
+not a determination of what caused a slowdown. Thresholds remain unchanged.
+
+Both commits must be available in the checkout (for example, use
+`fetch-depth: 0` with actions/checkout). The comparison is local. Missing
+history or an unavailable diff leaves the original alert intact.
+
 #### `alert-threshold` (Optional)
 
 - Type: String
