@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797859625462,
+  "lastUpdate": 1797859636540,
   "entries": {
     "Rust Benchmark": [
       {
@@ -51009,6 +51009,44 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.000008554108095524756",
             "extra": "mean: 517.7406189697133 usec\nrounds: 1223"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "429e24ff8ffb9c41a61d7a459b3bc7f84e47ddfe",
+          "message": "chore(examples): bump example dependencies within their majors (#382)\n\nGo directive 1.20 -> 1.25, Catch2 v3.16.1, google/benchmark v1.10.0,\nJMH 1.37 with Maven plugins on their latest 3.x, and pin criterion to\n0.8 so the Rust example no longer floats onto a breaking release.",
+          "timestamp": "2026-12-21T14:25:45+01:00",
+          "tree_id": "d2f0021e90ff17282e7a9ce095525678cf65492b",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/429e24ff8ffb9c41a61d7a459b3bc7f84e47ddfe"
+        },
+        "date": 1797859633542,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "bench.py::test_fib_10",
+            "value": 231108.85320432676,
+            "unit": "iter/sec",
+            "range": "stddev: 6.876676900595361e-7",
+            "extra": "mean: 4.3269653504614345 usec\nrounds: 97173"
+          },
+          {
+            "name": "bench.py::test_fib_20",
+            "value": 1906.143086273551,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000010390731496692992",
+            "extra": "mean: 524.6195876905381 usec\nrounds: 1836"
           }
         ]
       }
