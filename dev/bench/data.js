@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1789467605074,
+  "lastUpdate": 1797854885452,
   "entries": {
     "Rust Benchmark": [
       {
@@ -41117,6 +41117,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.29%",
             "unit": "ops/sec",
             "extra": "97 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d4be922232be4e9ce0f0af39613fb700f5378d9a",
+          "message": "fix(ci): run pytest example on latest Python and pytest (#380)\n\n## What\n\n- Pytest example jobs (`pytest.yml`, `ci.yml`, `ci-results-repo.yml`):\n`python-version` 3.9 → 3.15, `actions/setup-python` v5 → v7.\n- `examples/pytest/requirements.txt`: replace the 2019-era pins with\n`pytest==9.2.0` and `pytest-benchmark==5.3.1` (latest on PyPI today),\nplus their full resolved dependency set for Python 3.15 (`iniconfig`,\n`packaging`, `pluggy`, `py-cpuinfo2`, `pygments`), so no unreviewed\ntransitive release runs in the job that publishes results. Note:\npytest-benchmark 5.3 depends on `py-cpuinfo2`, a maintained fork of\n`py-cpuinfo`.\n\n## Why\n\nGitHub runners are now Ubuntu 26.04, and `actions/setup-python` has no\nPython 3.9 build for it:\n\n```\n##[error]The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04.\n```\n\nSo every PR currently fails \"Run Pytest benchmark example\" before any\naction code runs (seen on #376, #377, #378). Python 3.9 is end-of-life\nanyway.\n\nBumping only the Python version is not enough: pytest 5.2.4 fails to\nimport on 3.12+ (`AttributeError: __spec__` from the vendored\n`py`/`apipkg`), so the example's pins move to current pytest and\npytest-benchmark.\n\nsetup-python v7's only breaking change is a minimum runner version\n(v2.327.1), which GitHub-hosted runners meet; this repo does not use the\nremoved `pip-install` input.\n\n## Testing\n\n- Locally on Python 3.15 with the new pins: `pytest bench.py\n--benchmark-json out.json` passes (2 benchmarks).\n- The JSON has the same top-level keys (`benchmarks`, `commit_info`,\n`datetime`, `machine_info`, `version`) and the same per-benchmark\n`stats` fields the extractor reads.\n- CI on this PR runs the real pytest example end to end.\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai\n-->\n\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **Chores**\n* Updated the Python version used by automated checks and benchmark runs\nto Python 3.15.\n  * Refreshed the testing packages listed for the pytest example.\n* These updates keep the project’s automated checks and example testing\nsetup aligned with the current configuration.\n\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->",
+          "timestamp": "2026-12-21T13:07:35+01:00",
+          "tree_id": "2368fc82733d1c9b13438ac3e3491d96c4ad05e3",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/d4be922232be4e9ce0f0af39613fb700f5378d9a"
+        },
+        "date": 1797854882034,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "fib(10)",
+            "value": 1840692,
+            "range": "±0.24%",
+            "unit": "ops/sec",
+            "extra": "97 samples"
+          },
+          {
+            "name": "fib(20)",
+            "value": 14876,
+            "range": "±0.89%",
+            "unit": "ops/sec",
+            "extra": "98 samples"
           }
         ]
       }
