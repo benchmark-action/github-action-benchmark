@@ -613,6 +613,9 @@ works when the benchmarked commit exists in that repository. If the output file 
 (e.g. the benchmark was not run inside a git repository) or the id is not a hexadecimal commit id, the
 triggering commit is used.
 
+As without this option, a result is compared only against stored results of other commits: if the history
+already contains results for the commit id from the output file, the new result is not compared against them.
+
 On events other than `pull_request`, comments (`comment-on-alert`, `comment-always`) are left as commit
 comments on the stored commit id. If that commit does not exist in the repository the workflow runs in,
 leaving the comment fails and so does the action; do not combine this option with these inputs in that case.
