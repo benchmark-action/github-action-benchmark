@@ -12,6 +12,7 @@ describe('parseToolOptions()', () => {
         A.deepEqual(buildToolOptions('go', new Map()), {
             go: { forcePackageSuffix: false },
             benchmarkdotnet: { timeUnit: 'ns' },
+            pytest: { useCommitInfo: false },
         });
     });
 
@@ -19,7 +20,11 @@ describe('parseToolOptions()', () => {
         for (const input of ['', '  \n', '# only a comment\n']) {
             A.deepEqual(
                 toolOptionsFrom(input, 'go'),
-                { go: { forcePackageSuffix: false }, benchmarkdotnet: { timeUnit: 'ns' } },
+                {
+                    go: { forcePackageSuffix: false },
+                    benchmarkdotnet: { timeUnit: 'ns' },
+                    pytest: { useCommitInfo: false },
+                },
                 JSON.stringify(input),
             );
         }
@@ -186,6 +191,30 @@ describe('parseToolOptions()', () => {
             A.throws(
                 () => parseToolOptions('benchmarkdotnet:\n  time-unit: us\n', 'go'),
                 /'tool-options\.benchmarkdotnet' given but tool is go/,
+            );
+        });
+    });
+
+    describe('pytest.use-commit-info', () => {
+        it.each([true, false])('parses use-commit-info %s', (value) => {
+            A.equal(toolOptionsFrom(`pytest:\n  use-commit-info: ${value}\n`, 'pytest').pytest.useCommitInfo, value);
+        });
+
+        it('defaults use-commit-info to false when not set', () => {
+            A.equal(toolOptionsFrom('', 'pytest').pytest.useCommitInfo, false);
+        });
+
+        it('throws on an invalid use-commit-info value', () => {
+            A.throws(
+                () => parseToolOptions('pytest:\n  use-commit-info: invalid\n', 'pytest'),
+                /'tool-options\.pytest\.use-commit-info' must be true or false but got string "invalid"/,
+            );
+        });
+
+        it('throws when given for another tool', () => {
+            A.throws(
+                () => parseToolOptions('pytest:\n  use-commit-info: true\n', 'cargo'),
+                /'tool-options\.pytest' given but tool is cargo/,
             );
         });
     });

@@ -382,6 +382,7 @@ describe('configFromJobInput()', function () {
             A.deepEqual(config.toolOptions, {
                 go: { forcePackageSuffix: false },
                 benchmarkdotnet: { timeUnit: 'ns' },
+                pytest: { useCommitInfo: false },
             });
         });
 
