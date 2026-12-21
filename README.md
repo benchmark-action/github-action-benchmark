@@ -533,19 +533,64 @@ which means there is no limit.
 
 If set to `true`, the workflow will skip fetching branch defined with the `gh-pages-branch` variable.
 
-#### `go-force-package-suffix` (Optional)
+#### `tool-options` (Optional)
 
-- Type: Boolean
-- Default: `false`
+- Type: String (YAML)
+- Default: N/A
 
-Go-specific option. When running benchmarks across multiple packages, this action automatically appends
-the package name as a suffix to benchmark names to disambiguate them (e.g., `BenchmarkFoo (github.com/example/pkg1)`).
+Options which only apply to one tool, written as YAML and nested under the name of the tool given in
+the `tool` input. For example:
+
+```yaml
+- uses: benchmark-action/github-action-benchmark@v1
+  with:
+    tool: 'go'
+    output-file-path: output.txt
+    tool-options: |
+      go:
+        force-package-suffix: true
+```
+
+Only the block named after the current `tool` is allowed. The action fails when a block for another tool
+is given, when an option is not known for the tool, or when a value has the wrong type. Option names are
+kebab-case. When this input is not set, every option has its default value.
+
+| Tool | Option                 | Type    | Default | Description |
+|------|------------------------|---------|---------|-------------|
+| `go` | `force-package-suffix` | Boolean | `false` | See below. |
+
+##### `go`: `force-package-suffix`
+
+When running benchmarks across multiple packages, this action automatically appends the package name as
+a suffix to benchmark names to disambiguate them (e.g., `BenchmarkFoo (github.com/example/pkg1)`).
 By default, if the benchmark name already contains a reference to the package path, the suffix is skipped
 to avoid duplication.
 
 If set to `true`, the package suffix is always added regardless of whether the benchmark name already
 contains a package reference. This can be useful when you want consistent naming or when the automatic
 detection doesn't match your naming conventions.
+
+#### `go-force-package-suffix` (Optional, deprecated)
+
+- Type: Boolean
+- Default: `false`
+
+Deprecated alias of `tool-options` `go.force-package-suffix`; it still works but will be removed in a
+future major version. Replace
+
+```yaml
+    go-force-package-suffix: true
+```
+
+with
+
+```yaml
+    tool-options: |
+      go:
+        force-package-suffix: true
+```
+
+If both are set to different values, the action fails.
 
 
 ### Action outputs

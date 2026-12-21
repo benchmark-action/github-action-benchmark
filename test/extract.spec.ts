@@ -1,6 +1,6 @@
 import * as path from 'path';
 import { strict as A } from 'assert';
-import { Config, ToolType } from '../src/config';
+import { buildToolOptions, Config, ToolType } from '../src/config';
 import { extractResult } from '../src/extract';
 
 const dummyWebhookPayload = {
@@ -13,6 +13,7 @@ const dummyWebhookPayload = {
         url: 'https://github.com/dummy/repo',
     },
 } as { [key: string]: any };
+const defaultToolOptions = buildToolOptions('cargo', new Map());
 let dummyCommitData = {};
 let lastCommitRequestData = {};
 class DummyGitHub {
@@ -163,6 +164,7 @@ describe('extractResult()', function () {
         });
         const outputFilePath = path.join(__dirname, 'data', 'extract', test.file);
         const config = {
+            toolOptions: defaultToolOptions,
             tool: test.tool,
             outputFilePath,
         } as Config;
@@ -175,6 +177,7 @@ describe('extractResult()', function () {
 
     it('raises an error on unexpected tool', async function () {
         const config = {
+            toolOptions: defaultToolOptions,
             tool: 'foo' as any,
             outputFilePath: path.join(__dirname, 'data', 'extract', 'go_output.txt'),
         } as Config;
@@ -183,6 +186,7 @@ describe('extractResult()', function () {
 
     it('raises an error when output file is not readable', async function () {
         const config = {
+            toolOptions: defaultToolOptions,
             tool: 'go',
             outputFilePath: 'path/does/not/exist.txt',
         } as Config;
@@ -191,6 +195,7 @@ describe('extractResult()', function () {
 
     it('raises an error when no output found', async function () {
         const config = {
+            toolOptions: defaultToolOptions,
             tool: 'cargo',
             outputFilePath: path.join(__dirname, 'data', 'extract', 'go_output.txt'),
         } as Config;
@@ -203,7 +208,7 @@ describe('extractResult()', function () {
             const file = 'go_output.txt';
             // Note: go_output.txt is not in JSON format!
             const outputFilePath = path.join(__dirname, 'data', 'extract', file);
-            const config = { tool, outputFilePath } as Config;
+            const config = { tool, outputFilePath, toolOptions: defaultToolOptions } as Config;
             await A.rejects(extractResult(config), /must be JSON file/);
         },
     );
@@ -226,6 +231,7 @@ describe('extractResult()', function () {
         };
         const outputFilePath = path.join(__dirname, 'data', 'extract', 'go_output.txt');
         const config = {
+            toolOptions: defaultToolOptions,
             tool: 'go',
             outputFilePath,
         } as Config;
@@ -270,6 +276,7 @@ describe('extractResult()', function () {
         };
         const outputFilePath = path.join(__dirname, 'data', 'extract', 'go_output.txt');
         const config = {
+            toolOptions: defaultToolOptions,
             tool: 'go',
             outputFilePath,
             githubToken: 'abcd1234',
@@ -330,6 +337,7 @@ describe('extractResult()', function () {
         };
         const outputFilePath = path.join(__dirname, 'data', 'extract', 'go_output.txt');
         const config = {
+            toolOptions: defaultToolOptions,
             tool: 'go',
             outputFilePath,
             githubToken: 'abcd1234',
@@ -365,6 +373,7 @@ describe('extractResult()', function () {
         dummyGitHubContext.payload = {};
         const outputFilePath = path.join(__dirname, 'data', 'extract', 'go_output.txt');
         const config = {
+            toolOptions: defaultToolOptions,
             tool: 'go',
             outputFilePath,
         } as Config;

@@ -194,7 +194,7 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             maxItemsInChart: null,
             failThreshold: 2.0,
             ref: undefined,
-            goForcePackageSuffix: false,
+            toolOptions: { go: { forcePackageSuffix: false } },
         };
 
         const savedRepository = {
@@ -1014,7 +1014,7 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             maxItemsInChart: null,
             failThreshold: 2.0,
             ref: undefined,
-            goForcePackageSuffix: false,
+            toolOptions: { go: { forcePackageSuffix: false } },
         };
 
         function gitHistory(

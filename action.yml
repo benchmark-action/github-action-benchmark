@@ -79,10 +79,13 @@ inputs:
   max-items-in-chart:
     description: 'Max data points in a benchmark chart to avoid making the chart too busy. Value must be unsigned integer. No limit by default'
     required: false
-  go-force-package-suffix:
-    description: 'Force adding package suffix to Go benchmark names even when name already contains package reference'
+  tool-options:
+    description: 'Tool-specific options as YAML, nested under the name of the tool given in the "tool" input (e.g. "go:" then "  force-package-suffix: true"). Only the block of the current tool is allowed. See README.md for the options of each tool'
     required: false
-    default: 'false'
+  go-force-package-suffix:
+    description: 'Deprecated: use "tool-options" with "go: { force-package-suffix: true }" instead. Force adding package suffix to Go benchmark names even when name already contains package reference'
+    required: false
+    deprecationMessage: 'Use "tool-options" with "go: { force-package-suffix: true }" instead. "go-force-package-suffix" will be removed in a future major version'
 
 runs:
   using: 'node24'
