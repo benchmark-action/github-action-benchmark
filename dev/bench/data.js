@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797855040173,
+  "lastUpdate": 1797855963243,
   "entries": {
     "Rust Benchmark": [
       {
@@ -58505,6 +58505,42 @@ window.BENCHMARK_DATA = {
             "value": 20116.327886772782,
             "unit": "ns/iter",
             "extra": "iterations: 34762\ncpu: 20110.14233933606 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc",
+          "message": "chore: remove .coderabbit.yaml (#384)",
+          "timestamp": "2026-12-21T13:25:42+01:00",
+          "tree_id": "2496c536ad5b04826c36a9cff2756b2e9d1ec9e3",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc"
+        },
+        "date": 1797855960167,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "fib_10",
+            "value": 104.98287420533225,
+            "unit": "ns/iter",
+            "extra": "iterations: 6682668\ncpu: 104.97659961560265 ns\nthreads: 1"
+          },
+          {
+            "name": "fib_20",
+            "value": 13669.955568053989,
+            "unit": "ns/iter",
+            "extra": "iterations: 51562\ncpu: 13669.278072999496 ns\nthreads: 1"
           }
         ]
       }
