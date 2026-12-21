@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { promises as fs } from 'fs';
 import * as github from '@actions/github';
-import { Config, ToolType } from './config';
+import { BenchmarkDotnetTimeUnit, Config, ToolType } from './config';
 import { z } from 'zod';
 
 export const BenchmarkResult = z.object({
@@ -666,7 +666,22 @@ function extractJmhResult(output: string): BenchmarkResult[] {
     });
 }
 
-function extractBenchmarkDotnetResult(output: string): BenchmarkResult[] {
+// BenchmarkDotNet's JSON exporter always reports statistics in nanoseconds and does not include a unit
+const NANOSECONDS_PER_BENCHMARKDOTNET_TIME_UNIT: Record<BenchmarkDotnetTimeUnit, number> = {
+    ns: 1,
+    us: 1e3,
+    ms: 1e6,
+    s: 1e9,
+};
+
+export interface ExtractBenchmarkDotnetResultOptions {
+    timeUnit?: BenchmarkDotnetTimeUnit;
+}
+
+export function extractBenchmarkDotnetResult(
+    output: string,
+    options: ExtractBenchmarkDotnetResultOptions = {},
+): BenchmarkResult[] {
     let json: BenchmarkDotNetBenchmarkJson;
     try {
         json = JSON.parse(output);
@@ -676,12 +691,15 @@ function extractBenchmarkDotnetResult(output: string): BenchmarkResult[] {
         );
     }
 
+    const unit = options.timeUnit ?? 'ns';
+    const nanosecondsPerUnit = NANOSECONDS_PER_BENCHMARKDOTNET_TIME_UNIT[unit];
+
     return json.Benchmarks.map((benchmark) => {
         const name = benchmark.FullName;
-        const value = benchmark.Statistics.Mean;
-        const stdDev = benchmark.Statistics.StandardDeviation;
+        const value = benchmark.Statistics.Mean / nanosecondsPerUnit;
+        const stdDev = benchmark.Statistics.StandardDeviation / nanosecondsPerUnit;
         const range = `± ${stdDev}`;
-        return { name, value, unit: 'ns', range };
+        return { name, value, unit, range };
     });
 }
 
@@ -747,7 +765,7 @@ export async function extractResult(config: Config): Promise<Benchmark> {
             benches = extractJmhResult(output);
             break;
         case 'benchmarkdotnet':
-            benches = extractBenchmarkDotnetResult(output);
+            benches = extractBenchmarkDotnetResult(output, { timeUnit: config.toolOptions.benchmarkdotnet.timeUnit });
             break;
         case 'customBiggerIsBetter':
             benches = extractCustomBenchmarkResult(output);
