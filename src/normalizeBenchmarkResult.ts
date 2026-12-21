@@ -1,5 +1,5 @@
 import { BenchmarkResult } from './extract';
-import { normalizeValueByUnit } from './normalizeValueByUnit';
+import { areUnitsConvertible, normalizeValueByUnit } from './normalizeValueByUnit';
 import { extractRangeInfo } from './extractRangeInfo';
 
 export function normalizeBenchmarkResult(
@@ -16,7 +16,7 @@ export function normalizeBenchmarkResult(
     const currentRangeInfo = extractRangeInfo(currentRange);
 
     const normalizedValue = normalizeValueByUnit(prevUnit, currentUnit, currentBenchResult.value);
-    const normalizedUnit = currentBenchResult.value !== normalizedValue ? prevUnit : currentUnit;
+    const normalizedUnit = areUnitsConvertible(prevUnit, currentUnit) ? prevUnit : currentUnit;
     const normalizedRangeInfo = currentRangeInfo
         ? {
               prefix: currentRangeInfo.prefix,

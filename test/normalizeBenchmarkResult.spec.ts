@@ -1,6 +1,15 @@
 import { normalizeBenchmarkResult } from '../src/normalizeBenchmarkResult';
 
 describe('normalizeBenchmarkResult', () => {
+    it('keeps the unit of the series for a zero value', () => {
+        expect(
+            normalizeBenchmarkResult(
+                { name: 'Bench', value: 900, unit: 'ns', range: '± 20' },
+                { name: 'Bench', value: 0, unit: 'ms', range: '± 0.1' },
+            ),
+        ).toEqual({ name: 'Bench', value: 0, unit: 'ns', range: '± 100000' });
+    });
+
     describe('with range (±)', () => {
         it('normalize smaller when new unit is larger', () => {
             expect(
