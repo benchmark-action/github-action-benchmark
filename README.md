@@ -559,6 +559,7 @@ kebab-case. When this input is not set, every option has its default value.
 |------|------------------------|---------|---------|-------------|
 | `go` | `force-package-suffix` | Boolean | `false` | See below. |
 | `benchmarkdotnet` | `time-unit` | `ns`, `us`, `ms` or `s` | `ns` | See below. |
+| `pytest` | `use-commit-info` | Boolean | `false` | See below. |
 
 ##### `go`: `force-package-suffix`
 
@@ -589,6 +590,37 @@ previous result was stored in. If benchmark data in `ns` already exists, new res
 `ns` when they are appended, so this option has no visible effect on benchmarks with existing data. The new
 unit shows up for benchmarks without previous data; to switch an existing benchmark, its stored data has to
 be removed or converted first.
+
+##### `pytest`: `use-commit-info`
+
+By default a benchmark result is stored with the commit which triggered the workflow and with the time the
+action ran. This is not the benchmarked commit when the benchmark was run somewhere else and only its output
+file is processed by the workflow (e.g. the output file is committed to another repository).
+
+```yaml
+    tool: 'pytest'
+    tool-options: |
+      pytest:
+        use-commit-info: true
+```
+
+If set to `true` and the output file contains `commit_info.id`, the result is stored with that commit id and
+with the commit time from `commit_info.time`, and the time of the benchmark run is taken from `datetime`. The
+output file does not contain the author, the commit message or the repository of the benchmarked commit: the
+author and committer of the triggering commit are kept, the commit message is replaced with a generated one,
+and the commit URL keeps pointing to the repository of the triggering commit, so the link in the chart only
+works when the benchmarked commit exists in that repository. If the output file does not contain a commit id
+(e.g. the benchmark was not run inside a git repository) or the id is not a hexadecimal commit id, the
+triggering commit is used.
+
+As without this option, a result is compared only against stored results of other commits: if the history
+already contains results for the commit id from the output file, the new result is not compared against them.
+
+On events other than `pull_request`, comments (`comment-on-alert`, `comment-always`) are left as commit
+comments on the stored commit id. If that commit does not exist in the repository the workflow runs in,
+leaving the comment fails and so does the action; do not combine this option with these inputs in that case.
+In workflows triggered by `pull_request`, `actions/checkout` checks out a merge commit by default, so
+`commit_info.id` is the id of that merge commit and not of the pull request's head commit.
 
 #### `go-force-package-suffix` (Optional, deprecated)
 

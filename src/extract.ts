@@ -91,13 +91,15 @@ export interface PytestBenchmarkJson {
             brand: string;
         };
     };
-    commit_info: {
-        id: string;
-        time: string;
-        author_time: string;
-        dirty: boolean;
-        project: string;
-        branch: string;
+    // pytest-benchmark sets `id` to 'unversioned' when the benchmark is not run inside a git repository and to
+    // 'unknown' when git fails. `time` and `author_time` are null in both cases
+    commit_info?: {
+        id?: string | null;
+        time?: string | null;
+        author_time?: string | null;
+        dirty?: boolean;
+        project?: string | null;
+        branch?: string | null;
     };
     benchmarks: Array<{
         group: null | string;
@@ -135,7 +137,8 @@ export interface PytestBenchmarkJson {
             iterations: number;
         };
     }>;
-    datetime: string;
+    // Time when the benchmark run started. In UTC. Older pytest-benchmark versions write no timezone designator
+    datetime?: string;
     version: string;
 }
 
@@ -472,6 +475,54 @@ function extractPytestResult(output: string): BenchmarkResult[] {
     }
 }
 
+function parsePytestDatetime(datetime: string | undefined): number | null {
+    if (!datetime) {
+        return null;
+    }
+    // Older pytest-benchmark versions write the UTC time without a timezone designator. Without the designator
+    // Date.parse() would read it as local time
+    const hasTimezone = /(Z|[+-]\d{2}:?\d{2})$/i.test(datetime);
+    const date = Date.parse(hasTimezone ? datetime : `${datetime}Z`);
+    return Number.isNaN(date) ? null : date;
+}
+
+// Uses the commit and the time recorded by pytest-benchmark in its JSON output instead of the commit which
+// triggered the workflow. Information which is not part of the output is taken from the triggering commit.
+function applyPytestCommitInfo(output: string, eventCommit: Commit, now: number): { commit: Commit; date: number } {
+    const json: PytestBenchmarkJson = JSON.parse(output);
+    const info = json.commit_info;
+    const date = parsePytestDatetime(json.datetime) ?? now;
+
+    // The id is a placeholder like 'unversioned' or 'unknown' when pytest-benchmark could not read a commit.
+    // Anything which is not a hexadecimal commit id is ignored. The output is not validated, so the types are checked
+    if (typeof info?.id !== 'string' || !/^[0-9a-f]{7,64}$/i.test(info.id)) {
+        return { commit: eventCommit, date };
+    }
+    const timestamp = typeof info.time === 'string' ? info.time : eventCommit.timestamp;
+
+    // The triggering commit's timestamp is not the commit time on pull_request events, so the time is still applied
+    if (info.id === eventCommit.id) {
+        return { commit: { ...eventCommit, timestamp }, date };
+    }
+
+    const details = [
+        info.project ? `project: ${info.project}` : null,
+        info.branch ? `branch: ${info.branch}` : null,
+        info.dirty ? 'with uncommitted changes' : null,
+    ].filter((d): d is string => d !== null);
+
+    const commit: Commit = {
+        author: eventCommit.author,
+        committer: eventCommit.committer,
+        id: info.id,
+        message: `Benchmark of commit ${info.id}${details.length > 0 ? ` (${details.join(', ')})` : ''}`,
+        timestamp,
+        url: eventCommit.id ? eventCommit.url.split(eventCommit.id).join(info.id) : eventCommit.url,
+    };
+
+    return { commit, date };
+}
+
 function extractGoogleCppResult(output: string): BenchmarkResult[] {
     let json: GoogleCppBenchmarkJson;
     try {
@@ -784,11 +835,16 @@ export async function extractResult(config: Config): Promise<Benchmark> {
         throw new Error(`No benchmark result was found in ${config.outputFilePath}. Benchmark output was '${output}'`);
     }
 
-    const commit = await getCommit(githubToken, ref);
+    const eventCommit = await getCommit(githubToken, ref);
+    const now = Date.now();
+    const { commit, date } =
+        tool === 'pytest' && config.toolOptions.pytest.useCommitInfo
+            ? applyPytestCommitInfo(output, eventCommit, now)
+            : { commit: eventCommit, date: now };
 
     return {
         commit,
-        date: Date.now(),
+        date,
         tool,
         benches,
     };

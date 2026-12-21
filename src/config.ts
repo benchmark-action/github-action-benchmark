@@ -71,6 +71,10 @@ export const TOOL_OPTIONS_SCHEMA = defineToolOptionsSchema({
         // BenchmarkDotNet's JSON output is always in nanoseconds; results are converted to this unit
         'time-unit': { type: 'enum', values: ['ns', 'us', 'ms', 's'], default: 'ns' },
     },
+    pytest: {
+        // Store the commit and time recorded in pytest-benchmark's output instead of the triggering commit
+        'use-commit-info': { type: 'boolean', default: false },
+    },
 } as const);
 
 type CamelCase<S extends string> = S extends `${infer H}-${infer T}` ? `${H}${Capitalize<CamelCase<T>>}` : S;

@@ -381,6 +381,7 @@ describe('configFromJobInput()', function () {
             A.deepEqual(config.toolOptions, {
                 go: { forcePackageSuffix: false },
                 benchmarkdotnet: { timeUnit: 'ns' },
+                pytest: { useCommitInfo: false },
             });
         });
 
@@ -390,7 +391,11 @@ describe('configFromJobInput()', function () {
                 const config = await configFromJobInput();
                 A.deepEqual(
                     config.toolOptions,
-                    { go: { forcePackageSuffix: false }, benchmarkdotnet: { timeUnit: 'ns' } },
+                    {
+                        go: { forcePackageSuffix: false },
+                        benchmarkdotnet: { timeUnit: 'ns' },
+                        pytest: { useCommitInfo: false },
+                    },
                     JSON.stringify(input),
                 );
             }
@@ -542,6 +547,35 @@ describe('configFromJobInput()', function () {
         it('throws when given for another tool', async () => {
             mockInputs({ ...defaultInputs, tool: 'go', 'tool-options': 'benchmarkdotnet:\n  time-unit: us\n' });
             await A.rejects(configFromJobInput, /'tool-options\.benchmarkdotnet' given but tool is go/);
+        });
+    });
+
+    describe('tool-options.pytest.use-commit-info', () => {
+        const pytestInputs = { ...defaultInputs, tool: 'pytest' };
+
+        it.each([true, false])('parses use-commit-info %s', async (value) => {
+            mockInputs({ ...pytestInputs, 'tool-options': `pytest:\n  use-commit-info: ${value}\n` });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.pytest.useCommitInfo, value);
+        });
+
+        it('defaults use-commit-info to false when not set', async () => {
+            mockInputs({ ...pytestInputs });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.pytest.useCommitInfo, false);
+        });
+
+        it('throws on an invalid use-commit-info value', async () => {
+            mockInputs({ ...pytestInputs, 'tool-options': 'pytest:\n  use-commit-info: invalid\n' });
+            await A.rejects(
+                configFromJobInput,
+                /'tool-options\.pytest\.use-commit-info' must be true or false but got string "invalid"/,
+            );
+        });
+
+        it('throws when given for another tool', async () => {
+            mockInputs({ ...defaultInputs, tool: 'cargo', 'tool-options': 'pytest:\n  use-commit-info: true\n' });
+            await A.rejects(configFromJobInput, /'tool-options\.pytest' given but tool is cargo/);
         });
     });
 
