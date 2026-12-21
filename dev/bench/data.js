@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797855993261,
+  "lastUpdate": 1797856012812,
   "entries": {
     "Rust Benchmark": [
       {
@@ -64827,6 +64827,44 @@ window.BENCHMARK_DATA = {
             "range": "± 132.454",
             "unit": "us",
             "extra": "100 samples\n7 iterations"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc",
+          "message": "chore: remove .coderabbit.yaml (#384)",
+          "timestamp": "2026-12-21T13:25:42+01:00",
+          "tree_id": "2496c536ad5b04826c36a9cff2756b2e9d1ec9e3",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc"
+        },
+        "date": 1797856009259,
+        "tool": "catch2",
+        "benches": [
+          {
+            "name": "Fibonacci 10",
+            "value": 68.2369,
+            "range": "± 3.55335",
+            "unit": "ns",
+            "extra": "100 samples\n387 iterations"
+          },
+          {
+            "name": "Fibonacci 20",
+            "value": 5.69027,
+            "range": "± 312.949",
+            "unit": "us",
+            "extra": "100 samples\n5 iterations"
           }
         ]
       }
