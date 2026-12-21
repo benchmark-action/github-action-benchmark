@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797856051493,
+  "lastUpdate": 1797856065774,
   "entries": {
     "Rust Benchmark": [
       {
@@ -18834,6 +18834,66 @@ window.BENCHMARK_DATA = {
             "name": "Fibonacci/Recursive/21",
             "value": 25080,
             "range": "± 101",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/21",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc",
+          "message": "chore: remove .coderabbit.yaml (#384)",
+          "timestamp": "2026-12-21T13:25:42+01:00",
+          "tree_id": "2496c536ad5b04826c36a9cff2756b2e9d1ec9e3",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc"
+        },
+        "date": 1797856062280,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "BenchFib10",
+            "value": 131,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "BenchFib20",
+            "value": 16752,
+            "range": "± 37",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/20",
+            "value": 16740,
+            "range": "± 30",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/20",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/21",
+            "value": 27109,
+            "range": "± 55",
             "unit": "ns/iter"
           },
           {
