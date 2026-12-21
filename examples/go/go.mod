@@ -1,3 +1,3 @@
 module github.com/github-action-benchmark/github-action-benchmark/examples/go
 
-go 1.20
+go 1.25
