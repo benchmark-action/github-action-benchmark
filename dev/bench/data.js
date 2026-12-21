@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797859577902,
+  "lastUpdate": 1797859592021,
   "entries": {
     "Rust Benchmark": [
       {
@@ -11338,6 +11338,42 @@ window.BENCHMARK_DATA = {
             "name": "bench_fib_20",
             "value": 21862.2,
             "range": "± 450.82",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "429e24ff8ffb9c41a61d7a459b3bc7f84e47ddfe",
+          "message": "chore(examples): bump example dependencies within their majors (#382)\n\nGo directive 1.20 -> 1.25, Catch2 v3.16.1, google/benchmark v1.10.0,\nJMH 1.37 with Maven plugins on their latest 3.x, and pin criterion to\n0.8 so the Rust example no longer floats onto a breaking release.",
+          "timestamp": "2026-12-21T14:25:45+01:00",
+          "tree_id": "d2f0021e90ff17282e7a9ce095525678cf65492b",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/429e24ff8ffb9c41a61d7a459b3bc7f84e47ddfe"
+        },
+        "date": 1797859588457,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "bench_fib_10",
+            "value": 130.97,
+            "range": "± 2.45",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "bench_fib_20",
+            "value": 16741.41,
+            "range": "± 127.57",
             "unit": "ns/iter"
           }
         ]
