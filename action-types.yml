@@ -46,6 +46,8 @@ inputs:
     type: boolean
   fail-threshold:
     type: string
+  benchmark-source:
+    type: string
   alert-comment-cc-users:
     type: list
     separator: ','
