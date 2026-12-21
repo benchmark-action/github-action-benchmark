@@ -1,3 +1,5 @@
+import { promises as fs } from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { strict as A } from 'assert';
 import { BenchmarkDotnetTimeUnit, buildToolOptions, Config, ToolType } from '../src/config';
@@ -233,6 +235,183 @@ describe('extractResult()', function () {
                 unit: 'us',
                 range: '± 0.0001981212530783709',
             });
+        });
+    });
+
+    describe('pytest commit info', function () {
+        const now = 1712131503296;
+        const outputFilePath = path.join(__dirname, 'data', 'extract', 'pytest_output.json');
+        // Values recorded in test/data/extract/pytest_output.json
+        const benchmarkedCommitId = '9d55ab0434c9088746ae2d134702d782bf088644';
+        const benchmarkedCommitTime = '2019-11-16T12:10:30+09:00';
+        const benchmarkRunDate = Date.UTC(2019, 10, 17, 2, 22, 16, 817); // "datetime": "2019-11-17T02:22:16.817862"
+        const eventCommit = {
+            author: { name: 'author', username: 'author-user' },
+            committer: { name: 'committer', username: 'committer-user' },
+            id: '123456789abcdef',
+            message: 'add output.json',
+            timestamp: '2024-02-02T14:58:14Z',
+            url: 'https://github.com/dummy/repo/commit/123456789abcdef',
+        };
+        let tmpDir: string;
+
+        function pytestConfig(useCommitInfo: boolean, file: string = outputFilePath): Config {
+            return {
+                tool: 'pytest',
+                outputFilePath: file,
+                toolOptions: { ...defaultToolOptions, pytest: { useCommitInfo } },
+            } as Config;
+        }
+
+        async function writeModifiedOutput(modify: (json: Record<string, unknown>) => void): Promise<string> {
+            const json = JSON.parse(await fs.readFile(outputFilePath, 'utf8'));
+            modify(json);
+            const file = path.join(tmpDir, 'pytest_output.json');
+            await fs.writeFile(file, JSON.stringify(json), 'utf8');
+            return file;
+        }
+
+        beforeEach(async function () {
+            jest.useFakeTimers({ now });
+            dummyGitHubContext.payload = { head_commit: eventCommit };
+            tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'extract-pytest-'));
+        });
+
+        afterEach(async function () {
+            jest.useRealTimers();
+            await fs.rm(tmpDir, { recursive: true, force: true });
+        });
+
+        it.each([
+            { what: 'the default tool options', toolOptions: defaultToolOptions },
+            { what: 'useCommitInfo false', toolOptions: { ...defaultToolOptions, pytest: { useCommitInfo: false } } },
+        ])(
+            'uses the commit which triggered the workflow and the current time with $what',
+            async function ({ toolOptions }) {
+                const config = { tool: 'pytest', outputFilePath, toolOptions } as Config;
+                const bench = await extractResult(config);
+
+                expect(bench.commit).toEqual(eventCommit);
+                expect(bench.date).toEqual(now);
+            },
+        );
+
+        it('uses the commit id, the commit time and the run time from the output when useCommitInfo is true', async function () {
+            const config = pytestConfig(true);
+            const bench = await extractResult(config);
+
+            expect(bench.commit).toEqual({
+                author: eventCommit.author,
+                committer: eventCommit.committer,
+                id: benchmarkedCommitId,
+                message: `Benchmark of commit ${benchmarkedCommitId} (project: github-action-benchmark, branch: pytest, with uncommitted changes)`,
+                timestamp: benchmarkedCommitTime,
+                url: `https://github.com/dummy/repo/commit/${benchmarkedCommitId}`,
+            });
+            expect(bench.date).toEqual(benchmarkRunDate);
+            expect(bench.benches).toHaveLength(2);
+        });
+
+        it('keeps the URL of the triggering commit when it does not contain the commit id', async function () {
+            const url = 'https://github.com/dummy/repo/pull/1';
+            dummyGitHubContext.payload = { head_commit: { ...eventCommit, url } };
+            const config = pytestConfig(true);
+            const bench = await extractResult(config);
+
+            expect(bench.commit.id).toEqual(benchmarkedCommitId);
+            expect(bench.commit.url).toEqual(url);
+        });
+
+        it('keeps the triggering commit as is when the output was recorded on the same commit', async function () {
+            dummyGitHubContext.payload = { head_commit: { ...eventCommit, id: benchmarkedCommitId } };
+            const config = pytestConfig(true);
+            const bench = await extractResult(config);
+
+            expect(bench.commit).toEqual({ ...eventCommit, id: benchmarkedCommitId });
+            expect(bench.date).toEqual(benchmarkRunDate);
+        });
+
+        it.each([
+            { what: 'commit_info is missing', modify: (json: Record<string, unknown>) => delete json.commit_info },
+            {
+                what: 'the benchmark was not run in a git repository',
+                modify: (json: Record<string, unknown>) =>
+                    (json.commit_info = {
+                        id: 'unversioned',
+                        time: null,
+                        author_time: null,
+                        dirty: false,
+                        project: 'project',
+                        branch: '(unknown)',
+                    }),
+            },
+            {
+                what: 'git failed when the benchmark was run',
+                modify: (json: Record<string, unknown>) =>
+                    (json.commit_info = { id: 'unknown', time: null, author_time: null, dirty: false, error: 'error' }),
+            },
+            {
+                what: 'the id is not a hexadecimal commit id',
+                modify: (json: Record<string, unknown>) => (json.commit_info = { id: '9d55ab0434c9+', dirty: true }),
+            },
+            {
+                what: 'commit_info has no id',
+                modify: (json: Record<string, unknown>) => (json.commit_info = { id: null, dirty: false }),
+            },
+        ])('falls back to the triggering commit when $what', async function ({ modify }) {
+            const file = await writeModifiedOutput(modify);
+            const config = pytestConfig(true, file);
+            const bench = await extractResult(config);
+
+            expect(bench.commit).toEqual(eventCommit);
+            expect(bench.date).toEqual(benchmarkRunDate);
+        });
+
+        it.each([
+            { what: 'missing', datetime: undefined },
+            { what: 'not a date', datetime: 'yesterday' },
+        ])('falls back to the current time when datetime is $what', async function ({ datetime }) {
+            const file = await writeModifiedOutput((json) => {
+                if (datetime === undefined) {
+                    delete json.datetime;
+                } else {
+                    json.datetime = datetime;
+                }
+            });
+            const config = pytestConfig(true, file);
+            const bench = await extractResult(config);
+
+            expect(bench.commit.id).toEqual(benchmarkedCommitId);
+            expect(bench.date).toEqual(now);
+        });
+
+        it('respects a timezone designator in datetime', async function () {
+            const file = await writeModifiedOutput((json) => (json.datetime = '2019-11-17T11:22:16.817+09:00'));
+            const config = pytestConfig(true, file);
+            const bench = await extractResult(config);
+
+            expect(bench.date).toEqual(benchmarkRunDate);
+        });
+
+        it('leaves out details which are not in the output from the generated commit message', async function () {
+            const file = await writeModifiedOutput((json) => (json.commit_info = { id: benchmarkedCommitId }));
+            const config = pytestConfig(true, file);
+            const bench = await extractResult(config);
+
+            expect(bench.commit.message).toEqual(`Benchmark of commit ${benchmarkedCommitId}`);
+            expect(bench.commit.timestamp).toEqual(eventCommit.timestamp);
+        });
+
+        it('is ignored for other tools', async function () {
+            const config = {
+                tool: 'go',
+                outputFilePath: path.join(__dirname, 'data', 'extract', 'go_output.txt'),
+                toolOptions: { ...defaultToolOptions, pytest: { useCommitInfo: true } },
+            } as Config;
+            const bench = await extractResult(config);
+
+            expect(bench.commit).toEqual(eventCommit);
+            expect(bench.date).toEqual(now);
         });
     });
 
