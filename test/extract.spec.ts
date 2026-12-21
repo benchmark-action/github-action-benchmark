@@ -1,6 +1,6 @@
 import * as path from 'path';
 import { strict as A } from 'assert';
-import { buildToolOptions, Config, ToolType } from '../src/config';
+import { BenchmarkDotnetTimeUnit, buildToolOptions, Config, ToolType } from '../src/config';
 import { extractResult } from '../src/extract';
 
 const dummyWebhookPayload = {
@@ -173,6 +173,67 @@ describe('extractResult()', function () {
         expect(bench).toMatchSnapshot();
 
         jest.useRealTimers();
+    });
+
+    describe('benchmarkdotnet time unit', function () {
+        const outputFilePath = path.join(__dirname, 'data', 'extract', 'benchmarkdotnet.json');
+        function configWithTimeUnit(timeUnit: BenchmarkDotnetTimeUnit): Config {
+            return {
+                tool: 'benchmarkdotnet',
+                outputFilePath,
+                toolOptions: { ...defaultToolOptions, benchmarkdotnet: { timeUnit } },
+            } as Config;
+        }
+
+        it('reports nanoseconds with the default tool options', async function () {
+            const config = { tool: 'benchmarkdotnet', outputFilePath, toolOptions: defaultToolOptions } as Config;
+            const bench = await extractResult(config);
+
+            expect(bench.benches).toEqual([
+                { name: 'Sample.Benchmarks.Fib10', value: 24.4202085009643, unit: 'ns', range: '± 0.1981212530783709' },
+                {
+                    name: 'Sample.Benchmarks.Fib20',
+                    value: 51.52008151549559,
+                    unit: 'ns',
+                    range: '± 0.7903737021529575',
+                },
+            ]);
+        });
+
+        it.each([
+            { timeUnit: 'ns', nanosecondsPerUnit: 1 },
+            { timeUnit: 'us', nanosecondsPerUnit: 1e3 },
+            { timeUnit: 'ms', nanosecondsPerUnit: 1e6 },
+            { timeUnit: 's', nanosecondsPerUnit: 1e9 },
+        ] as const)(
+            'converts mean and standard deviation to $timeUnit',
+            async function ({ timeUnit, nanosecondsPerUnit }) {
+                const bench = await extractResult(configWithTimeUnit(timeUnit));
+
+                expect(bench.benches.map((b) => b.name)).toEqual([
+                    'Sample.Benchmarks.Fib10',
+                    'Sample.Benchmarks.Fib20',
+                ]);
+                expect(bench.benches.map((b) => b.unit)).toEqual([timeUnit, timeUnit]);
+                expect(bench.benches[0].value * nanosecondsPerUnit).toBeCloseTo(24.4202085009643, 9);
+                expect(bench.benches[1].value * nanosecondsPerUnit).toBeCloseTo(51.52008151549559, 9);
+
+                const stdDevs = bench.benches.map((b) => Number(b.range?.replace('± ', '')));
+                expect(stdDevs[0] * nanosecondsPerUnit).toBeCloseTo(0.1981212530783709, 9);
+                expect(stdDevs[1] * nanosecondsPerUnit).toBeCloseTo(0.7903737021529575, 9);
+            },
+        );
+
+        it('reports a microsecond value 1000 times smaller than the nanosecond value', async function () {
+            const bench = await extractResult(configWithTimeUnit('us'));
+
+            expect(bench.benches[0]).toEqual({
+                name: 'Sample.Benchmarks.Fib10',
+                value: 0.0244202085009643,
+                unit: 'us',
+                range: '± 0.0001981212530783709',
+            });
+        });
     });
 
     it('raises an error on unexpected tool', async function () {

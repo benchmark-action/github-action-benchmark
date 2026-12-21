@@ -378,14 +378,21 @@ describe('configFromJobInput()', function () {
         it('defaults every tool option when tool-options is not set', async () => {
             mockInputs({ ...goInputs });
             const config = await configFromJobInput();
-            A.deepEqual(config.toolOptions, { go: { forcePackageSuffix: false } });
+            A.deepEqual(config.toolOptions, {
+                go: { forcePackageSuffix: false },
+                benchmarkdotnet: { timeUnit: 'ns' },
+            });
         });
 
         it('defaults every tool option when tool-options is empty or blank', async () => {
             for (const input of ['', '  \n', '# only a comment\n']) {
                 mockInputs({ ...goInputs, 'tool-options': input });
                 const config = await configFromJobInput();
-                A.deepEqual(config.toolOptions, { go: { forcePackageSuffix: false } }, JSON.stringify(input));
+                A.deepEqual(
+                    config.toolOptions,
+                    { go: { forcePackageSuffix: false }, benchmarkdotnet: { timeUnit: 'ns' } },
+                    JSON.stringify(input),
+                );
             }
         });
 
@@ -507,6 +514,35 @@ describe('configFromJobInput()', function () {
                 await A.rejects(configFromJobInput, t.expected);
             });
         }
+    });
+
+    describe('tool-options.benchmarkdotnet.time-unit', () => {
+        const dotnetInputs = { ...defaultInputs, tool: 'benchmarkdotnet' };
+
+        it.each(['ns', 'us', 'ms', 's'] as const)('parses time-unit %s', async (unit) => {
+            mockInputs({ ...dotnetInputs, 'tool-options': `benchmarkdotnet:\n  time-unit: ${unit}\n` });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.benchmarkdotnet.timeUnit, unit);
+        });
+
+        it('defaults time-unit to ns when not set', async () => {
+            mockInputs({ ...dotnetInputs });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.benchmarkdotnet.timeUnit, 'ns');
+        });
+
+        it('throws on an invalid time-unit value', async () => {
+            mockInputs({ ...dotnetInputs, 'tool-options': 'benchmarkdotnet:\n  time-unit: GBps\n' });
+            await A.rejects(
+                configFromJobInput,
+                /'tool-options\.benchmarkdotnet\.time-unit' must be one of 'ns', 'us', 'ms', 's' but got string "GBps"/,
+            );
+        });
+
+        it('throws when given for another tool', async () => {
+            mockInputs({ ...defaultInputs, tool: 'go', 'tool-options': 'benchmarkdotnet:\n  time-unit: us\n' });
+            await A.rejects(configFromJobInput, /'tool-options\.benchmarkdotnet' given but tool is go/);
+        });
     });
 
     describe('go-force-package-suffix (deprecated alias of tool-options.go.force-package-suffix)', () => {
