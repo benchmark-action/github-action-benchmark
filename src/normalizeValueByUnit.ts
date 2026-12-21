@@ -1,6 +1,7 @@
 import { canonicalizeUnit } from './canonicalizeUnit';
 
-export function normalizeValueByUnit(prevUnit: string, currentUnit: string, value: number): number {
+// Returns the number of steps between the units in the same scale, or undefined when they cannot be converted
+function unitIndexDiff(prevUnit: string, currentUnit: string): number | undefined {
     const prev = canonicalizeUnit(prevUnit);
     const current = canonicalizeUnit(currentUnit);
     for (const units of SUPPORTED_UNITS) {
@@ -8,13 +9,20 @@ export function normalizeValueByUnit(prevUnit: string, currentUnit: string, valu
         const currentUnitIndex = units.indexOf(current);
 
         if (prevUnitIndex >= 0 && currentUnitIndex >= 0) {
-            const unitDiff = prevUnitIndex - currentUnitIndex;
-
-            return value * UNIT_CONVERSION_MULTIPLIER ** unitDiff;
+            return prevUnitIndex - currentUnitIndex;
         }
     }
 
-    return value;
+    return undefined;
+}
+
+export function areUnitsConvertible(prevUnit: string, currentUnit: string): boolean {
+    return unitIndexDiff(prevUnit, currentUnit) !== undefined;
+}
+
+export function normalizeValueByUnit(prevUnit: string, currentUnit: string, value: number): number {
+    const unitDiff = unitIndexDiff(prevUnit, currentUnit);
+    return unitDiff === undefined ? value : value * UNIT_CONVERSION_MULTIPLIER ** unitDiff;
 }
 
 const UNIT_CONVERSION_MULTIPLIER = 1000;
