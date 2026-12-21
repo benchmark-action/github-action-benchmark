@@ -322,13 +322,35 @@ describe('extractResult()', function () {
             expect(bench.commit.url).toEqual(url);
         });
 
-        it('keeps the triggering commit as is when the output was recorded on the same commit', async function () {
+        it('keeps the triggering commit with the commit time from the output when it was recorded on the same commit', async function () {
             dummyGitHubContext.payload = { head_commit: { ...eventCommit, id: benchmarkedCommitId } };
             const config = pytestConfig(true);
             const bench = await extractResult(config);
 
-            expect(bench.commit).toEqual({ ...eventCommit, id: benchmarkedCommitId });
+            expect(bench.commit).toEqual({ ...eventCommit, id: benchmarkedCommitId, timestamp: benchmarkedCommitTime });
             expect(bench.date).toEqual(benchmarkRunDate);
+        });
+
+        it('keeps the triggering commit as is when it was recorded on the same commit without a commit time', async function () {
+            dummyGitHubContext.payload = { head_commit: { ...eventCommit, id: benchmarkedCommitId } };
+            const file = await writeModifiedOutput(
+                (json) => (json.commit_info = { id: benchmarkedCommitId, time: null }),
+            );
+            const config = pytestConfig(true, file);
+            const bench = await extractResult(config);
+
+            expect(bench.commit).toEqual({ ...eventCommit, id: benchmarkedCommitId });
+        });
+
+        it('keeps the commit time of the triggering commit when commit_info.time is not a string', async function () {
+            const file = await writeModifiedOutput(
+                (json) => (json.commit_info = { id: benchmarkedCommitId, time: 1573873830 }),
+            );
+            const config = pytestConfig(true, file);
+            const bench = await extractResult(config);
+
+            expect(bench.commit.id).toEqual(benchmarkedCommitId);
+            expect(bench.commit.timestamp).toEqual(eventCommit.timestamp);
         });
 
         it.each([
@@ -353,6 +375,10 @@ describe('extractResult()', function () {
             {
                 what: 'the id is not a hexadecimal commit id',
                 modify: (json: Record<string, unknown>) => (json.commit_info = { id: '9d55ab0434c9+', dirty: true }),
+            },
+            {
+                what: 'the id is a number',
+                modify: (json: Record<string, unknown>) => (json.commit_info = { id: 1234567, dirty: false }),
             },
             {
                 what: 'commit_info has no id',

@@ -494,9 +494,15 @@ function applyPytestCommitInfo(output: string, eventCommit: Commit, now: number)
     const date = parsePytestDatetime(json.datetime) ?? now;
 
     // The id is a placeholder like 'unversioned' or 'unknown' when pytest-benchmark could not read a commit.
-    // Anything which is not a hexadecimal commit id is ignored
-    if (!info?.id || !/^[0-9a-f]{7,64}$/i.test(info.id) || info.id === eventCommit.id) {
+    // Anything which is not a hexadecimal commit id is ignored. The output is not validated, so the types are checked
+    if (typeof info?.id !== 'string' || !/^[0-9a-f]{7,64}$/i.test(info.id)) {
         return { commit: eventCommit, date };
+    }
+    const timestamp = typeof info.time === 'string' ? info.time : eventCommit.timestamp;
+
+    // The triggering commit's timestamp is not the commit time on pull_request events, so the time is still applied
+    if (info.id === eventCommit.id) {
+        return { commit: { ...eventCommit, timestamp }, date };
     }
 
     const details = [
@@ -510,7 +516,7 @@ function applyPytestCommitInfo(output: string, eventCommit: Commit, now: number)
         committer: eventCommit.committer,
         id: info.id,
         message: `Benchmark of commit ${info.id}${details.length > 0 ? ` (${details.join(', ')})` : ''}`,
-        timestamp: info.time ?? eventCommit.timestamp,
+        timestamp,
         url: eventCommit.id ? eventCommit.url.split(eventCommit.id).join(info.id) : eventCommit.url,
     };
 
