@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797858623085,
+  "lastUpdate": 1797859577902,
   "entries": {
     "Rust Benchmark": [
       {
@@ -30445,6 +30445,60 @@ window.BENCHMARK_DATA = {
             "value": 4,
             "unit": "auxMetricUnits",
             "extra": "43045 times\n4 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "429e24ff8ffb9c41a61d7a459b3bc7f84e47ddfe",
+          "message": "chore(examples): bump example dependencies within their majors (#382)\n\nGo directive 1.20 -> 1.25, Catch2 v3.16.1, google/benchmark v1.10.0,\nJMH 1.37 with Maven plugins on their latest 3.x, and pin criterion to\n0.8 so the Rust example no longer floats onto a breaking release.",
+          "timestamp": "2026-12-21T14:25:45+01:00",
+          "tree_id": "d2f0021e90ff17282e7a9ce095525678cf65492b",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/429e24ff8ffb9c41a61d7a459b3bc7f84e47ddfe"
+        },
+        "date": 1797859574486,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkFib10",
+            "value": 283,
+            "unit": "ns/op",
+            "extra": "4194318 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20",
+            "value": 34875,
+            "unit": "ns/op",
+            "extra": "34971 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric",
+            "value": 34643,
+            "unit": "ns/op\t         4.000 auxMetricUnits",
+            "extra": "34646 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric - ns/op",
+            "value": 34643,
+            "unit": "ns/op",
+            "extra": "34646 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric - auxMetricUnits",
+            "value": 4,
+            "unit": "auxMetricUnits",
+            "extra": "34646 times\n4 procs"
           }
         ]
       }
