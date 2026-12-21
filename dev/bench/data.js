@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797856022943,
+  "lastUpdate": 1797856044026,
   "entries": {
     "Rust Benchmark": [
       {
@@ -50783,6 +50783,44 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.000015030861338294843",
             "extra": "mean: 782.0113592386947 usec\nrounds: 1261"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc",
+          "message": "chore: remove .coderabbit.yaml (#384)",
+          "timestamp": "2026-12-21T13:25:42+01:00",
+          "tree_id": "2496c536ad5b04826c36a9cff2756b2e9d1ec9e3",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc"
+        },
+        "date": 1797856040543,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "bench.py::test_fib_10",
+            "value": 229607.19279390227,
+            "unit": "iter/sec",
+            "range": "stddev: 7.780204246480442e-7",
+            "extra": "mean: 4.3552642573249445 usec\nrounds: 93110"
+          },
+          {
+            "name": "bench.py::test_fib_20",
+            "value": 1931.4690857942862,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000008554108095524756",
+            "extra": "mean: 517.7406189697133 usec\nrounds: 1223"
           }
         ]
       }
