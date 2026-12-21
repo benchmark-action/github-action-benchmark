@@ -372,27 +372,194 @@ describe('configFromJobInput()', function () {
         A.equal(config.benchmarkDataDirPath, path.join(absCwd, 'outdir'));
     });
 
-    describe('go-force-package-suffix', () => {
-        it('parses go-force-package-suffix as true', async () => {
-            mockInputs({ ...defaultInputs, 'go-force-package-suffix': 'true' });
+    describe('tool-options', () => {
+        const goInputs = { ...defaultInputs, tool: 'go' };
+
+        it('defaults every tool option when tool-options is not set', async () => {
+            mockInputs({ ...goInputs });
             const config = await configFromJobInput();
-            A.equal(config.goForcePackageSuffix, true);
+            A.deepEqual(config.toolOptions, { go: { forcePackageSuffix: false } });
         });
 
-        it('parses go-force-package-suffix as false', async () => {
-            mockInputs({ ...defaultInputs, 'go-force-package-suffix': 'false' });
-            const config = await configFromJobInput();
-            A.equal(config.goForcePackageSuffix, false);
+        it('defaults every tool option when tool-options is empty or blank', async () => {
+            for (const input of ['', '  \n', '# only a comment\n']) {
+                mockInputs({ ...goInputs, 'tool-options': input });
+                const config = await configFromJobInput();
+                A.deepEqual(config.toolOptions, { go: { forcePackageSuffix: false } }, JSON.stringify(input));
+            }
         });
 
-        it('defaults go-force-package-suffix to false when not set', async () => {
-            mockInputs({ ...defaultInputs });
+        it('defaults the options of the current tool when its block is empty', async () => {
+            mockInputs({ ...goInputs, 'tool-options': 'go:\n' });
             const config = await configFromJobInput();
-            A.equal(config.goForcePackageSuffix, false);
+            A.equal(config.toolOptions.go.forcePackageSuffix, false);
         });
 
-        it('throws on invalid go-force-package-suffix value', async () => {
-            mockInputs({ ...defaultInputs, 'go-force-package-suffix': 'invalid' });
+        it('parses the options nested under the current tool', async () => {
+            mockInputs({ ...goInputs, 'tool-options': 'go:\n  force-package-suffix: true\n' });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, true);
+        });
+
+        it('parses flow style YAML', async () => {
+            mockInputs({ ...goInputs, 'tool-options': '{ go: { force-package-suffix: true } }' });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, true);
+        });
+
+        const errorTests: Array<{ what: string; inputs: Inputs; expected: RegExp }> = [
+            {
+                what: 'invalid YAML',
+                inputs: { ...goInputs, 'tool-options': 'go: [\n' },
+                expected: /'tool-options' input is not valid YAML/,
+            },
+            {
+                what: 'a scalar instead of a mapping',
+                inputs: { ...goInputs, 'tool-options': 'force-package-suffix' },
+                expected:
+                    /'tool-options' input must be a YAML mapping with the options nested under the tool name \(e\.g\. 'go:'\) but got string "force-package-suffix"/,
+            },
+            {
+                what: 'a list instead of a mapping',
+                inputs: { ...goInputs, 'tool-options': '- go\n' },
+                expected: /'tool-options' input must be a YAML mapping .* but got a list/,
+            },
+            {
+                what: 'options not nested under the tool name',
+                inputs: { ...goInputs, 'tool-options': 'force-package-suffix: true\n' },
+                expected: /'tool-options\.force-package-suffix' given but tool is go/,
+            },
+            {
+                what: 'a block for another tool',
+                inputs: { ...defaultInputs, tool: 'pytest', 'tool-options': 'go:\n  force-package-suffix: true\n' },
+                expected: /'tool-options\.go' given but tool is pytest/,
+            },
+            {
+                what: 'a block for another tool next to the current one',
+                inputs: { ...goInputs, 'tool-options': 'go:\n  force-package-suffix: true\ncargo: {}\n' },
+                expected: /'tool-options\.cargo' given but tool is go/,
+            },
+            {
+                what: 'a block for a tool which has no options',
+                inputs: { ...defaultInputs, tool: 'cargo', 'tool-options': 'cargo:\n  foo: true\n' },
+                expected: /'tool-options\.cargo' given but tool cargo has no options/,
+            },
+            {
+                what: 'a tool block which is not a mapping',
+                inputs: { ...goInputs, 'tool-options': 'go: true\n' },
+                expected: /'tool-options\.go' must be a mapping of option names to values but got boolean true/,
+            },
+            {
+                what: 'an unknown option',
+                inputs: { ...goInputs, 'tool-options': 'go:\n  force-suffix: true\n' },
+                expected:
+                    /Unknown option 'tool-options\.go\.force-suffix'\. Allowed options for go: force-package-suffix/,
+            },
+            {
+                what: 'a camelCase option name',
+                inputs: { ...goInputs, 'tool-options': 'go:\n  forcePackageSuffix: true\n' },
+                expected: /Unknown option 'tool-options\.go\.forcePackageSuffix'/,
+            },
+            {
+                what: 'an inherited property name as option',
+                inputs: { ...goInputs, 'tool-options': 'go:\n  constructor: true\n' },
+                expected:
+                    /Unknown option 'tool-options\.go\.constructor'\. Allowed options for go: force-package-suffix/,
+            },
+            {
+                what: 'a YAML set instead of a mapping',
+                inputs: { ...goInputs, 'tool-options': '!!set { go }\n' },
+                expected: /'tool-options' input must be a YAML mapping .* but got a set/,
+            },
+            {
+                what: 'a tool block which is a YAML set',
+                inputs: { ...goInputs, 'tool-options': 'go: !!set { force-package-suffix }\n' },
+                expected: /'tool-options\.go' must be a mapping of option names to values but got a set/,
+            },
+            {
+                what: 'a string for a boolean option',
+                inputs: { ...goInputs, 'tool-options': 'go:\n  force-package-suffix: "true"\n' },
+                expected: /'tool-options\.go\.force-package-suffix' must be true or false but got string "true"/,
+            },
+            {
+                what: 'a number for a boolean option',
+                inputs: { ...goInputs, 'tool-options': 'go:\n  force-package-suffix: 1\n' },
+                expected: /'tool-options\.go\.force-package-suffix' must be true or false but got number 1/,
+            },
+            {
+                what: 'a YAML 1.1 style boolean',
+                inputs: { ...goInputs, 'tool-options': 'go:\n  force-package-suffix: yes\n' },
+                expected: /must be true or false but got string "yes"/,
+            },
+            {
+                what: 'a duplicate key',
+                inputs: {
+                    ...goInputs,
+                    'tool-options': 'go:\n  force-package-suffix: true\n  force-package-suffix: false\n',
+                },
+                expected: /'tool-options' input is not valid YAML/,
+            },
+        ];
+
+        for (const t of errorTests) {
+            it(`throws on ${t.what}`, async () => {
+                mockInputs(t.inputs);
+                await A.rejects(configFromJobInput, t.expected);
+            });
+        }
+    });
+
+    describe('go-force-package-suffix (deprecated alias of tool-options.go.force-package-suffix)', () => {
+        const goInputs = { ...defaultInputs, tool: 'go' };
+
+        it('sets the option to true', async () => {
+            mockInputs({ ...goInputs, 'go-force-package-suffix': 'true' });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, true);
+        });
+
+        it('sets the option to false', async () => {
+            mockInputs({ ...goInputs, 'go-force-package-suffix': 'false' });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, false);
+        });
+
+        it('defaults the option to false when not set', async () => {
+            mockInputs({ ...goInputs });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, false);
+        });
+
+        it('is accepted when it agrees with tool-options', async () => {
+            mockInputs({
+                ...goInputs,
+                'go-force-package-suffix': 'true',
+                'tool-options': 'go:\n  force-package-suffix: true\n',
+            });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, true);
+        });
+
+        it('throws when it disagrees with tool-options', async () => {
+            mockInputs({
+                ...goInputs,
+                'go-force-package-suffix': 'true',
+                'tool-options': 'go:\n  force-package-suffix: false\n',
+            });
+            await A.rejects(
+                configFromJobInput,
+                /'go-force-package-suffix' input \(true\) and 'tool-options\.go\.force-package-suffix' \(false\) disagree/,
+            );
+        });
+
+        it('is ignored for other tools, as before', async () => {
+            mockInputs({ ...defaultInputs, tool: 'cargo', 'go-force-package-suffix': 'true' });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, false);
+        });
+
+        it('throws on invalid value', async () => {
+            mockInputs({ ...goInputs, 'go-force-package-suffix': 'invalid' });
             await A.rejects(
                 configFromJobInput,
                 /'go-force-package-suffix' input must be boolean value 'true' or 'false' but got 'invalid'/,

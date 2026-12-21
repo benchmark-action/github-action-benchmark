@@ -2,6 +2,7 @@ import * as core from '@actions/core';
 import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import * as YAML from 'yaml';
 
 export type ToolType = typeof VALID_TOOLS[number];
 export interface Config {
@@ -25,7 +26,7 @@ export interface Config {
     externalDataJsonPath: string | undefined;
     maxItemsInChart: number | null;
     ref: string | undefined;
-    goForcePackageSuffix: boolean;
+    toolOptions: ToolOptions;
 }
 
 export const VALID_TOOLS = [
@@ -43,6 +44,184 @@ export const VALID_TOOLS = [
     'customSmallerIsBetter',
 ] as const;
 const RE_UINT = /^\d+$/;
+
+interface BooleanOptionSpec {
+    readonly type: 'boolean';
+    readonly default: boolean;
+}
+interface EnumOptionSpec {
+    readonly type: 'enum';
+    readonly values: readonly string[];
+    readonly default: string;
+}
+type OptionSpec = BooleanOptionSpec | EnumOptionSpec;
+type ToolOptionsSchema = Partial<Record<ToolType, Readonly<Record<string, OptionSpec>>>>;
+
+function defineToolOptionsSchema<S extends ToolOptionsSchema>(schema: S): S {
+    return schema;
+}
+
+// The single source of truth for the 'tool-options' input: tool name -> option name -> type and default.
+// Option names are kebab-case in the input and camelCase in Config.toolOptions.
+export const TOOL_OPTIONS_SCHEMA = defineToolOptionsSchema({
+    go: {
+        'force-package-suffix': { type: 'boolean', default: false },
+    },
+} as const);
+
+type CamelCase<S extends string> = S extends `${infer H}-${infer T}` ? `${H}${Capitalize<CamelCase<T>>}` : S;
+type OptionValue<S> = S extends { readonly type: 'boolean' }
+    ? boolean
+    : S extends { readonly type: 'enum'; readonly values: ReadonlyArray<infer V> }
+    ? V
+    : never;
+type Schema = typeof TOOL_OPTIONS_SCHEMA;
+export type ToolOptions = {
+    [T in keyof Schema]: { [K in keyof Schema[T] as CamelCase<K & string>]: OptionValue<Schema[T][K]> };
+};
+
+type RawOptionValue = boolean | string;
+
+function camelCase(name: string): string {
+    return name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+}
+
+function toolOptionsSchemaFor(tool: string): Readonly<Record<string, OptionSpec>> | undefined {
+    const schema: ToolOptionsSchema = TOOL_OPTIONS_SCHEMA;
+    return (VALID_TOOLS as ReadonlyArray<string>).includes(tool) ? schema[tool as ToolType] : undefined;
+}
+
+function describeYamlValue(value: unknown): string {
+    if (value === null) {
+        return 'null';
+    }
+    if (Array.isArray(value)) {
+        return 'a list';
+    }
+    if (value instanceof Set) {
+        return 'a set';
+    }
+    if (typeof value === 'object') {
+        return 'a mapping';
+    }
+    return `${typeof value} ${JSON.stringify(value)}`;
+}
+
+// Only plain objects. YAML tags like !!set or !!omap produce a Set or a Map, which have no own entries
+function isMapping(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype;
+}
+
+function validateOptionValue(tool: ToolType, key: string, spec: OptionSpec, value: unknown): RawOptionValue {
+    const where = `tool-options.${tool}.${key}`;
+    switch (spec.type) {
+        case 'boolean':
+            if (typeof value !== 'boolean') {
+                throw new Error(`'${where}' must be true or false but got ${describeYamlValue(value)}`);
+            }
+            return value;
+        case 'enum':
+            if (typeof value !== 'string' || !spec.values.includes(value)) {
+                const allowed = spec.values.map((v) => `'${v}'`).join(', ');
+                throw new Error(`'${where}' must be one of ${allowed} but got ${describeYamlValue(value)}`);
+            }
+            return value;
+    }
+}
+
+// Parses the 'tool-options' input and returns only the options given explicitly for the current tool,
+// keyed by their kebab-case name. Defaults are applied by buildToolOptions().
+export function parseToolOptionsInput(input: string, tool: ToolType): Map<string, RawOptionValue> {
+    const given = new Map<string, RawOptionValue>();
+    if (!input.trim()) {
+        return given;
+    }
+
+    let parsed: unknown;
+    try {
+        parsed = YAML.parse(input);
+    } catch (err) {
+        throw new Error(`'tool-options' input is not valid YAML: ${err instanceof Error ? err.message : err}`);
+    }
+    if (parsed === null || parsed === undefined) {
+        return given;
+    }
+    if (!isMapping(parsed)) {
+        throw new Error(
+            `'tool-options' input must be a YAML mapping with the options nested under the tool name (e.g. '${tool}:') but got ${describeYamlValue(
+                parsed,
+            )}`,
+        );
+    }
+
+    for (const [blockName, block] of Object.entries(parsed)) {
+        if (blockName !== tool) {
+            throw new Error(
+                `'tool-options.${blockName}' given but tool is ${tool}. Only options for the current tool are allowed`,
+            );
+        }
+        const schema = toolOptionsSchemaFor(tool);
+        if (schema === undefined) {
+            throw new Error(`'tool-options.${tool}' given but tool ${tool} has no options`);
+        }
+        if (block === null || block === undefined) {
+            continue;
+        }
+        if (!isMapping(block)) {
+            throw new Error(
+                `'tool-options.${tool}' must be a mapping of option names to values but got ${describeYamlValue(
+                    block,
+                )}`,
+            );
+        }
+        for (const [key, value] of Object.entries(block)) {
+            // Own keys only, so names like 'constructor' are not found on the prototype
+            const spec = Object.hasOwn(schema, key) ? schema[key] : undefined;
+            if (spec === undefined) {
+                const allowed = Object.keys(schema).join(', ');
+                throw new Error(
+                    `Unknown option 'tool-options.${tool}.${key}'. Allowed options for ${tool}: ${allowed}`,
+                );
+            }
+            given.set(key, validateOptionValue(tool, key, spec, value));
+        }
+    }
+
+    return given;
+}
+
+// Every tool's options with defaults applied, overridden by the options given for the current tool.
+export function buildToolOptions(tool: ToolType, given: ReadonlyMap<string, RawOptionValue>): ToolOptions {
+    const schemas: ToolOptionsSchema = TOOL_OPTIONS_SCHEMA;
+    const options: Record<string, Record<string, RawOptionValue>> = {};
+    for (const [schemaTool, schema] of Object.entries(schemas)) {
+        const values: Record<string, RawOptionValue> = {};
+        for (const [key, spec] of Object.entries(schema ?? {})) {
+            const value = schemaTool === tool ? given.get(key) : undefined;
+            values[camelCase(key)] = value ?? spec.default;
+        }
+        options[schemaTool] = values;
+    }
+    return options as ToolOptions;
+}
+
+// 'go-force-package-suffix' is a deprecated alias of 'tool-options.go.force-package-suffix'
+function applyGoForcePackageSuffixAlias(tool: ToolType, given: Map<string, RawOptionValue>) {
+    if (!core.getInput('go-force-package-suffix')) {
+        return;
+    }
+    const aliasValue = getBoolInput('go-force-package-suffix');
+    if (tool !== 'go') {
+        return;
+    }
+    const optionValue = given.get('force-package-suffix');
+    if (optionValue !== undefined && optionValue !== aliasValue) {
+        throw new Error(
+            `'go-force-package-suffix' input (${aliasValue}) and 'tool-options.go.force-package-suffix' (${optionValue}) disagree. 'go-force-package-suffix' is deprecated: remove it and keep 'tool-options.go.force-package-suffix'`,
+        );
+    }
+    given.set('force-package-suffix', aliasValue);
+}
 
 function validateToolType(tool: string): asserts tool is ToolType {
     if ((VALID_TOOLS as ReadonlyArray<string>).includes(tool)) {
@@ -241,9 +420,11 @@ export async function configFromJobInput(): Promise<Config> {
     let externalDataJsonPath: undefined | string = core.getInput('external-data-json-path');
     const maxItemsInChart = getUintInput('max-items-in-chart');
     let failThreshold = getPercentageInput('fail-threshold');
-    const goForcePackageSuffix = getBoolInput('go-force-package-suffix');
 
     validateToolType(tool);
+    const givenToolOptions = parseToolOptionsInput(core.getInput('tool-options') ?? '', tool);
+    applyGoForcePackageSuffixAlias(tool, givenToolOptions);
+    const toolOptions = buildToolOptions(tool, givenToolOptions);
     outputFilePath = await validateOutputFilePath(outputFilePath);
     validateGhPagesBranch(ghPagesBranch);
     benchmarkDataDirPath = validateBenchmarkDataDirPath(benchmarkDataDirPath);
@@ -289,6 +470,6 @@ export async function configFromJobInput(): Promise<Config> {
         maxItemsInChart,
         failThreshold,
         ref,
-        goForcePackageSuffix,
+        toolOptions,
     };
 }

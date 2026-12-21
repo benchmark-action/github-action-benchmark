@@ -726,7 +726,7 @@ export async function extractResult(config: Config): Promise<Benchmark> {
             benches = extractCargoResult(output);
             break;
         case 'go':
-            benches = extractGoResult(output, { forcePackageSuffix: config.goForcePackageSuffix });
+            benches = extractGoResult(output, { forcePackageSuffix: config.toolOptions.go.forcePackageSuffix });
             break;
         case 'benchmarkjs':
             benches = extractBenchmarkJsResult(output);
