@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797856182660,
+  "lastUpdate": 1797858623085,
   "entries": {
     "Rust Benchmark": [
       {
@@ -74939,6 +74939,36 @@ window.BENCHMARK_DATA = {
           {
             "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
             "value": 4046601955.110289,
+            "unit": "ops/s",
+            "extra": "iterations: 3\nforks: 1\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc",
+          "message": "chore: remove .coderabbit.yaml (#384)",
+          "timestamp": "2026-12-21T13:25:42+01:00",
+          "tree_id": "2496c536ad5b04826c36a9cff2756b2e9d1ec9e3",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/cd5e7a736801c2bceb50eeb3ef1cf254a162ffdc"
+        },
+        "date": 1797858620363,
+        "tool": "jmh",
+        "benches": [
+          {
+            "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
+            "value": 4084543212.3087897,
             "unit": "ops/s",
             "extra": "iterations: 3\nforks: 1\nthreads: 1"
           }
