@@ -98,14 +98,18 @@ function describeYamlValue(value: unknown): string {
     if (Array.isArray(value)) {
         return 'a list';
     }
+    if (value instanceof Set) {
+        return 'a set';
+    }
     if (typeof value === 'object') {
         return 'a mapping';
     }
     return `${typeof value} ${JSON.stringify(value)}`;
 }
 
+// Only plain objects. YAML tags like !!set or !!omap produce a Set or a Map, which have no own entries
 function isMapping(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
+    return typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype;
 }
 
 function validateOptionValue(tool: ToolType, key: string, spec: OptionSpec, value: unknown): RawOptionValue {
@@ -171,7 +175,8 @@ export function parseToolOptionsInput(input: string, tool: ToolType): Map<string
             );
         }
         for (const [key, value] of Object.entries(block)) {
-            const spec = schema[key];
+            // Own keys only, so names like 'constructor' are not found on the prototype
+            const spec = Object.hasOwn(schema, key) ? schema[key] : undefined;
             if (spec === undefined) {
                 const allowed = Object.keys(schema).join(', ');
                 throw new Error(

@@ -461,6 +461,22 @@ describe('configFromJobInput()', function () {
                 expected: /Unknown option 'tool-options\.go\.forcePackageSuffix'/,
             },
             {
+                what: 'an inherited property name as option',
+                inputs: { ...goInputs, 'tool-options': 'go:\n  constructor: true\n' },
+                expected:
+                    /Unknown option 'tool-options\.go\.constructor'\. Allowed options for go: force-package-suffix/,
+            },
+            {
+                what: 'a YAML set instead of a mapping',
+                inputs: { ...goInputs, 'tool-options': '!!set { go }\n' },
+                expected: /'tool-options' input must be a YAML mapping .* but got a set/,
+            },
+            {
+                what: 'a tool block which is a YAML set',
+                inputs: { ...goInputs, 'tool-options': 'go: !!set { force-package-suffix }\n' },
+                expected: /'tool-options\.go' must be a mapping of option names to values but got a set/,
+            },
+            {
                 what: 'a string for a boolean option',
                 inputs: { ...goInputs, 'tool-options': 'go:\n  force-package-suffix: "true"\n' },
                 expected: /'tool-options\.go\.force-package-suffix' must be true or false but got string "true"/,
