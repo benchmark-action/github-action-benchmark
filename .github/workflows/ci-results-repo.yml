@@ -255,9 +255,9 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: 3.9
+          python-version: '3.15'
       - run: npm ci
       - run: npm run build
       - name: Run benchmark
