@@ -379,7 +379,10 @@ describe('configFromJobInput()', function () {
         it('defaults every tool option when tool-options is not set', async () => {
             mockInputs({ ...goInputs });
             const config = await configFromJobInput();
-            A.deepEqual(config.toolOptions, { go: { forcePackageSuffix: false } });
+            A.deepEqual(config.toolOptions, {
+                go: { forcePackageSuffix: false },
+                benchmarkdotnet: { timeUnit: 'ns' },
+            });
         });
 
         it('parses the options nested under the current tool', async () => {

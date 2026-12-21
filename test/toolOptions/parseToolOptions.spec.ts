@@ -9,12 +9,19 @@ function toolOptionsFrom(input: string, tool: ToolType) {
 
 describe('parseToolOptions()', () => {
     it('defaults every tool option when tool-options is not set', () => {
-        A.deepEqual(buildToolOptions('go', new Map()), { go: { forcePackageSuffix: false } });
+        A.deepEqual(buildToolOptions('go', new Map()), {
+            go: { forcePackageSuffix: false },
+            benchmarkdotnet: { timeUnit: 'ns' },
+        });
     });
 
     it('defaults every tool option when tool-options is empty or blank', () => {
         for (const input of ['', '  \n', '# only a comment\n']) {
-            A.deepEqual(toolOptionsFrom(input, 'go'), { go: { forcePackageSuffix: false } }, JSON.stringify(input));
+            A.deepEqual(
+                toolOptionsFrom(input, 'go'),
+                { go: { forcePackageSuffix: false }, benchmarkdotnet: { timeUnit: 'ns' } },
+                JSON.stringify(input),
+            );
         }
     });
 
@@ -155,4 +162,31 @@ describe('parseToolOptions()', () => {
             A.throws(() => parseToolOptions(t.input, t.tool), t.expected);
         });
     }
+
+    describe('benchmarkdotnet.time-unit', () => {
+        it.each(['ns', 'us', 'ms', 's'] as const)('parses time-unit %s', (unit) => {
+            A.equal(
+                toolOptionsFrom(`benchmarkdotnet:\n  time-unit: ${unit}\n`, 'benchmarkdotnet').benchmarkdotnet.timeUnit,
+                unit,
+            );
+        });
+
+        it('defaults time-unit to ns when not set', () => {
+            A.equal(toolOptionsFrom('', 'benchmarkdotnet').benchmarkdotnet.timeUnit, 'ns');
+        });
+
+        it('throws on an invalid time-unit value', () => {
+            A.throws(
+                () => parseToolOptions('benchmarkdotnet:\n  time-unit: GBps\n', 'benchmarkdotnet'),
+                /'tool-options\.benchmarkdotnet\.time-unit' must be one of 'ns', 'us', 'ms', 's' but got string "GBps"/,
+            );
+        });
+
+        it('throws when given for another tool', () => {
+            A.throws(
+                () => parseToolOptions('benchmarkdotnet:\n  time-unit: us\n', 'go'),
+                /'tool-options\.benchmarkdotnet' given but tool is go/,
+            );
+        });
+    });
 });

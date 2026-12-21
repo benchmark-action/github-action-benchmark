@@ -558,6 +558,7 @@ kebab-case. When this input is not set, every option has its default value.
 | Tool | Option                 | Type    | Default | Description |
 |------|------------------------|---------|---------|-------------|
 | `go` | `force-package-suffix` | Boolean | `false` | See below. |
+| `benchmarkdotnet` | `time-unit` | `ns`, `us`, `ms` or `s` | `ns` | See below. |
 
 ##### `go`: `force-package-suffix`
 
@@ -569,6 +570,25 @@ to avoid duplication.
 If set to `true`, the package suffix is always added regardless of whether the benchmark name already
 contains a package reference. This can be useful when you want consistent naming or when the automatic
 detection doesn't match your naming conventions.
+
+##### `benchmarkdotnet`: `time-unit`
+
+The JSON exported by BenchmarkDotNet does not contain a unit and always reports statistics in nanoseconds,
+so by default results are stored with the `ns` unit. Set this option to `us`, `ms` or `s` to convert the
+mean and the standard deviation to that unit before they are stored:
+
+```yaml
+    tool: 'benchmarkdotnet'
+    tool-options: |
+      benchmarkdotnet:
+        time-unit: ms
+```
+
+Note that a result is always compared with the previous result of the same benchmark in the unit the
+previous result was stored in. If benchmark data in `ns` already exists, new results are converted back to
+`ns` when they are appended, so this option has no visible effect on benchmarks with existing data. The new
+unit shows up for benchmarks without previous data; to switch an existing benchmark, its stored data has to
+be removed or converted first.
 
 #### `go-force-package-suffix` (Optional, deprecated)
 

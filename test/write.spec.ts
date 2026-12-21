@@ -194,7 +194,7 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             maxItemsInChart: null,
             failThreshold: 2.0,
             ref: undefined,
-            toolOptions: { go: { forcePackageSuffix: false } },
+            toolOptions: { go: { forcePackageSuffix: false }, benchmarkdotnet: { timeUnit: 'ns' } },
         };
 
         const savedRepository = {
@@ -310,6 +310,40 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
                     benches: [bench('bench_fib_10', 1012, '± 20', 'us')],
                 },
                 gitServerUrl: serverUrl,
+            },
+            {
+                it: 'keeps the unit of existing benchmarkdotnet data when a result in another time unit is appended',
+                config: {
+                    ...defaultCfg,
+                    tool: 'benchmarkdotnet',
+                    toolOptions: { ...defaultCfg.toolOptions, benchmarkdotnet: { timeUnit: 'us' } },
+                },
+                data: {
+                    lastUpdate,
+                    repoUrl,
+                    entries: {
+                        'Test benchmark': [
+                            {
+                                commit: commit('prev commit id'),
+                                date: lastUpdate - 1000,
+                                tool: 'benchmarkdotnet',
+                                benches: [bench('Sample.Benchmarks.Fib10', 24, '± 2', 'ns')],
+                            },
+                        ],
+                    },
+                },
+                added: {
+                    commit: commit('current commit id'),
+                    date: lastUpdate,
+                    tool: 'benchmarkdotnet',
+                    benches: [bench('Sample.Benchmarks.Fib10', 0.025, '± 0.003', 'us')],
+                },
+                expectedAdded: {
+                    commit: commit('current commit id'),
+                    date: lastUpdate,
+                    tool: 'benchmarkdotnet',
+                    benches: [bench('Sample.Benchmarks.Fib10', 25, '± 3', 'ns')],
+                },
             },
             {
                 it: 'creates new data file',
@@ -1014,7 +1048,7 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             maxItemsInChart: null,
             failThreshold: 2.0,
             ref: undefined,
-            toolOptions: { go: { forcePackageSuffix: false } },
+            toolOptions: { go: { forcePackageSuffix: false }, benchmarkdotnet: { timeUnit: 'ns' } },
         };
 
         function gitHistory(
