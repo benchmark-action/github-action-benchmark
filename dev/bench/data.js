@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797859692995,
+  "lastUpdate": 1797859720496,
   "entries": {
     "Rust Benchmark": [
       {
@@ -18930,6 +18930,66 @@ window.BENCHMARK_DATA = {
             "name": "Fibonacci/Recursive/21",
             "value": 27109,
             "range": "± 55",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/21",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "429e24ff8ffb9c41a61d7a459b3bc7f84e47ddfe",
+          "message": "chore(examples): bump example dependencies within their majors (#382)\n\nGo directive 1.20 -> 1.25, Catch2 v3.16.1, google/benchmark v1.10.0,\nJMH 1.37 with Maven plugins on their latest 3.x, and pin criterion to\n0.8 so the Rust example no longer floats onto a breaking release.",
+          "timestamp": "2026-12-21T14:25:45+01:00",
+          "tree_id": "d2f0021e90ff17282e7a9ce095525678cf65492b",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/429e24ff8ffb9c41a61d7a459b3bc7f84e47ddfe"
+        },
+        "date": 1797859716362,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "BenchFib10",
+            "value": 124,
+            "range": "± 10",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "BenchFib20",
+            "value": 15493,
+            "range": "± 23",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/20",
+            "value": 15502,
+            "range": "± 36",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/20",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/21",
+            "value": 25087,
+            "range": "± 124",
             "unit": "ns/iter"
           },
           {
