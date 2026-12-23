@@ -502,9 +502,9 @@ function extractCatch2Result(output: string): BenchmarkResult[] {
     //                11.719 us      7.847 us     17.747 us <-- Ignored
 
     const reTestCaseStart = /^benchmark name +samples +iterations +(estimated|est run time)/;
-    const reBenchmarkStart = /(\d+) +(\d+) +(?:\d+(\.\d+)?) (?:ns|ms|us|s)\s*$/;
+    const reBenchmarkStart = /(\d+) +(\d+) +(?:\d+(\.\d+)?) (?:ns|ms|us|s|m)\s*$/;
     const reBenchmarkValues =
-        /^ +(\d+(?:\.\d+)?) (ns|us|ms|s) +(?:\d+(?:\.\d+)?) (?:ns|us|ms|s) +(?:\d+(?:\.\d+)?) (?:ns|us|ms|s)/;
+        /^ +(\d+(?:\.\d+)?) (ns|us|ms|s|m) +(?:\d+(?:\.\d+)?) (?:ns|us|ms|s|m) +(?:\d+(?:\.\d+)?) (?:ns|us|ms|s|m)/;
     const reEmptyLine = /^\s*$/;
     const reSeparator = /^-+$/;
 
@@ -539,8 +539,10 @@ function extractCatch2Result(output: string): BenchmarkResult[] {
             );
         }
 
-        const value = parseFloat(mean[1]);
-        const unit = mean[2];
+        // Catch2 prints durations of 60s or longer in minutes. Store them in seconds so that they stay comparable
+        // with results in the other time units
+        const value = mean[2] === 'm' ? parseFloat(mean[1]) * 60 : parseFloat(mean[1]);
+        const unit = mean[2] === 'm' ? 's' : mean[2];
 
         const [stdDevLine, stdDevLineNum] = nextLine();
         const stdDev = stdDevLine?.match(reBenchmarkValues);
@@ -552,7 +554,7 @@ function extractCatch2Result(output: string): BenchmarkResult[] {
             );
         }
 
-        const range = '± ' + stdDev[1].trim();
+        const range = `± ${stdDev[2] === 'm' ? parseFloat(stdDev[1]) * 60 : stdDev[1].trim()}`;
 
         // Skip empty line
         const [emptyLine, emptyLineNum] = nextLine();

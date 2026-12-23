@@ -88,6 +88,10 @@ describe('extractResult()', function () {
             file: 'catch2_output_v3.txt',
         },
         {
+            tool: 'catch2',
+            file: 'catch2_output_minutes.txt',
+        },
+        {
             tool: 'go',
             file: 'go_output.txt',
         },
@@ -171,6 +175,23 @@ describe('extractResult()', function () {
         expect(bench).toMatchSnapshot();
 
         jest.useRealTimers();
+    });
+
+    it('converts catch2 durations in minutes to seconds', async function () {
+        const config = {
+            tool: 'catch2',
+            outputFilePath: path.join(__dirname, 'data', 'extract', 'catch2_output_minutes.txt'),
+        } as Config;
+        const { benches } = await extractResult(config);
+        A.deepEqual(
+            benches.map(({ name, value, range, unit }) => ({ name, value, range, unit })),
+            [
+                { name: 'Fibonacci 10', value: 700.121, range: '± 16.061', unit: 'ms' },
+                { name: 'Fibonacci 20', value: 30.137, range: '± 4.019', unit: 'us' },
+                { name: 'Mean in minutes', value: 90, range: '± 12.5', unit: 's' },
+                { name: 'Std dev in minutes', value: 150, range: '± 75', unit: 's' },
+            ],
+        );
     });
 
     it('raises an error on unexpected tool', async function () {
