@@ -558,6 +558,11 @@ async function handleSummary(benchName: string, currBench: Benchmark, prevBench:
 
 function getRatio(tool: ToolType, prev: BenchmarkResult, current: BenchmarkResult) {
     if (prev.value === 0 && current.value === 0) return 1;
+    // Go's combined result uses the first metric's value and includes the remaining metrics in its unit.
+    const isGoThroughput = (result: BenchmarkResult) => result.unit.split(/\s+/, 1)[0] === 'MB/s';
+    if (tool === 'go' && isGoThroughput(prev) && isGoThroughput(current)) {
+        return prev.value / current.value;
+    }
 
     return biggerIsBetter(tool)
         ? prev.value / current.value // e.g. current=100, prev=200

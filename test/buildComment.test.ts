@@ -1,3 +1,4 @@
+import { extractGoResult } from '../src/extract';
 import { buildComment } from '../src/write';
 import { FakedOctokit, fakedRepos } from './fakedOctokit';
 import dedent from 'dedent';
@@ -35,6 +36,26 @@ afterEach(function () {
 });
 
 describe('buildComment', () => {
+    it('compares Go throughput and elapsed time in opposite directions', () => {
+        const suite = (id: string, time: number, speed: number) => ({
+            date: 0,
+            commit: { id, author: {}, committer: {}, message: '', url: '' },
+            tool: 'go' as const,
+            benches: extractGoResult(
+                `BenchmarkCopy/Small-8  20  ${time} ns/op  ${speed} MB/s\nBenchmarkRead-8  20  ${speed} MB/s  0 B/op`,
+            ),
+        });
+        const slow = suite('slow', 4000, 10);
+        const fast = suite('fast', 1000, 40);
+
+        const improved = buildComment('Go', fast, slow);
+        expect(improved).toContain('| `BenchmarkCopy/Small - ns/op` | `1000` ns/op | `4000` ns/op | `0.25` |');
+        expect(improved).toContain('| `BenchmarkCopy/Small - MB/s` | `40` MB/s | `10` MB/s | `0.25` |');
+        expect(improved).toContain('| `BenchmarkRead` | `40` MB/s  0 B/op | `10` MB/s  0 B/op | `0.25` |');
+        const regressed = buildComment('Go', slow, fast);
+        expect(regressed).toContain('| `BenchmarkCopy/Small - MB/s` | `10` MB/s | `40` MB/s | `4` |');
+    });
+
     it('should build comment when previous benchmarks are 0 and biggerIsBetter returns false', () => {
         const comment = buildComment(
             'TestSuite',
