@@ -20,7 +20,7 @@ export function normalizeBenchmarkResult(
     const normalizedRangeInfo = currentRangeInfo
         ? {
               prefix: currentRangeInfo.prefix,
-              value: normalizeValueByUnit(prevUnit, currentUnit, currentRangeInfo.value),
+              value: normalizeValueByUnit(normalizedUnit, currentUnit, currentRangeInfo.value),
           }
         : undefined;
 
