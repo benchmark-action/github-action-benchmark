@@ -213,6 +213,30 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
 
         const md2html = markdownit();
 
+        it('rescales numeric ranges but preserves percentages on custom benchmark reruns', async function () {
+            const first: Benchmark = {
+                commit: commit(),
+                date: lastUpdate,
+                tool: 'customSmallerIsBetter',
+                benches: [bench('fib', 1, '0.02', 'ms'), bench('sort', 1, '5%', 'ms')],
+            };
+            const data = { lastUpdate, repoUrl, entries: { [defaultCfg.name]: [first] } };
+            await fs.writeFile(dataJson, JSON.stringify(data));
+
+            const rerun = {
+                ...first,
+                date: lastUpdate + 1000,
+                benches: [bench('fib', 3000, '20', 'us'), bench('sort', 3000, '5%', 'us')],
+            };
+            await writeBenchmark(rerun, { ...defaultCfg, tool: first.tool });
+
+            const saved: DataJson = JSON.parse(await fs.readFile(dataJson, 'utf8'));
+            expect(saved.entries[defaultCfg.name][1].benches).toEqual([
+                bench('fib', 3, '0.02', 'ms'),
+                bench('sort', 3, '5%', 'ms'),
+            ]);
+        });
+
         it('keeps the range in the stored unit when a rerun reports zero', async function () {
             const first: Benchmark = {
                 commit: commit(),

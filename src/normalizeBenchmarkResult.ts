@@ -17,17 +17,18 @@ export function normalizeBenchmarkResult(
 
     const normalizedValue = normalizeValueByUnit(prevUnit, currentUnit, currentBenchResult.value);
     const normalizedUnit = currentBenchResult.value !== normalizedValue ? prevUnit : currentUnit;
-    const normalizedRangeInfo = currentRangeInfo
-        ? {
-              prefix: currentRangeInfo.prefix,
-              value: normalizeValueByUnit(normalizedUnit, currentUnit, currentRangeInfo.value),
-          }
-        : undefined;
+    let range = currentRange;
+    if (currentRangeInfo && normalizedUnit !== currentUnit) {
+        const value = normalizeValueByUnit(normalizedUnit, currentUnit, currentRangeInfo.value);
+        if (Number.isFinite(value)) {
+            range = `${currentRangeInfo.prefix}${value}`;
+        }
+    }
 
     return {
         ...currentBenchResult,
         value: normalizedValue,
         unit: normalizedUnit,
-        range: normalizedRangeInfo ? `${normalizedRangeInfo.prefix}${normalizedRangeInfo.value}` : currentRange,
+        range,
     };
 }
