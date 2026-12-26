@@ -213,6 +213,103 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
 
         const md2html = markdownit();
 
+        it('rescales numeric ranges but preserves percentages on custom benchmark reruns', async function () {
+            const first: Benchmark = {
+                commit: commit(),
+                date: lastUpdate,
+                tool: 'customSmallerIsBetter',
+                benches: [bench('fib', 1, '0.02', 'ms'), bench('sort', 1, '5%', 'ms')],
+            };
+            const data = { lastUpdate, repoUrl, entries: { [defaultCfg.name]: [first] } };
+            await fs.writeFile(dataJson, JSON.stringify(data));
+
+            const rerun = {
+                ...first,
+                date: lastUpdate + 1000,
+                benches: [bench('fib', 3000, '20', 'us'), bench('sort', 3000, '5%', 'us')],
+            };
+            await writeBenchmark(rerun, { ...defaultCfg, tool: first.tool });
+
+            const saved: DataJson = JSON.parse(await fs.readFile(dataJson, 'utf8'));
+            expect(saved.entries[defaultCfg.name][1].benches).toEqual([
+                bench('fib', 3, '0.02', 'ms'),
+                bench('sort', 3, '5%', 'ms'),
+            ]);
+        });
+
+        it('keeps the range in the stored unit when a rerun reports zero', async function () {
+            const first: Benchmark = {
+                commit: commit(),
+                date: lastUpdate,
+                tool: 'catch2',
+                benches: [bench('fib', 1, '± 0.02', 'ms')],
+            };
+            const data = { lastUpdate, repoUrl, entries: { [defaultCfg.name]: [first] } };
+            await fs.writeFile(dataJson, JSON.stringify(data));
+
+            const rerun = { ...first, date: lastUpdate + 1000, benches: [bench('fib', 0, '± 20', 'us')] };
+            await writeBenchmark(rerun, { ...defaultCfg, tool: 'catch2' });
+
+            const saved: DataJson = JSON.parse(await fs.readFile(dataJson, 'utf8'));
+            const result = saved.entries[defaultCfg.name][1].benches[0];
+            expect([bench('fib', 0, '± 20', 'us'), bench('fib', 0, '± 0.02', 'ms')]).toContainEqual(result);
+        });
+
+        it('normalizes a rerun before trimming history without alerting on the same commit', async function () {
+            const first: Benchmark = {
+                commit: commit(),
+                date: lastUpdate,
+                tool: 'catch2',
+                benches: [bench('fib', 1, '± 0.02', 'ms')],
+            };
+            const data = { lastUpdate, repoUrl, entries: { [defaultCfg.name]: [first] } };
+            await fs.writeFile(dataJson, JSON.stringify(data));
+
+            const rerun = { ...first, date: lastUpdate + 1000, benches: [bench('fib', 3000, '± 20', 'us')] };
+            await writeBenchmark(rerun, { ...defaultCfg, tool: 'catch2', maxItemsInChart: 1 });
+
+            const saved: DataJson = JSON.parse(await fs.readFile(dataJson, 'utf8'));
+            expect(saved.entries[defaultCfg.name]).toEqual([{ ...rerun, benches: [bench('fib', 3, '± 0.02', 'ms')] }]);
+        });
+
+        it('uses the latest unit per name independently of the alert baseline', async function () {
+            const older: Benchmark = {
+                commit: commit('older'),
+                date: lastUpdate - 2000,
+                tool: 'catch2',
+                benches: [bench('fib', 1, '± 0.02', 'ms'), bench('sort', 1, '± 0.02', 'ms')],
+            };
+            const previous = {
+                ...older,
+                date: lastUpdate - 1000,
+                commit: commit('previous'),
+                benches: [bench('fib', 1, '± 0.02', 'ms')],
+            };
+            const latest = {
+                ...older,
+                date: lastUpdate,
+                commit: commit('current'),
+                benches: [bench('fib', 100, '± 10', 'us')],
+            };
+            const data = { lastUpdate, repoUrl, entries: { [defaultCfg.name]: [older, previous, latest] } };
+            await fs.writeFile(dataJson, JSON.stringify(data));
+
+            const rerun = {
+                ...latest,
+                date: lastUpdate + 1000,
+                benches: [bench('fib', 3_000_000, '± 20000', 'ns'), bench('sort', 3000, '± 20', 'us')],
+            };
+            await expect(writeBenchmark(rerun, { ...defaultCfg, tool: 'catch2' })).rejects.toThrow(
+                '| `fib` | `3` ms (`± 0.02`) | `1` ms (`± 0.02`) | `3` |',
+            );
+
+            const saved: DataJson = JSON.parse(await fs.readFile(dataJson, 'utf8'));
+            expect(saved.entries[defaultCfg.name][3].benches).toEqual([
+                bench('fib', 3000, '± 20', 'us'),
+                bench('sort', 3, '± 0.02', 'ms'),
+            ]);
+        });
+
         const normalCases: Array<{
             it: string;
             config: Config;

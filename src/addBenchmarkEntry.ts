@@ -26,9 +26,9 @@ export function addBenchmarkEntry(
             }
         }
 
-        normalizedCurrentBench = normalizeBenchmark(prevBench, benchEntry);
-
-        suites.push(normalizedCurrentBench);
+        // Compare with the last different commit, but keep each chart in its latest stored unit.
+        normalizedCurrentBench = prevBench ? normalizeBenchmark([prevBench], benchEntry) : benchEntry;
+        suites.push(normalizeBenchmark(suites, benchEntry));
 
         if (maxItems !== null && suites.length > maxItems) {
             suites.splice(0, suites.length - maxItems);
