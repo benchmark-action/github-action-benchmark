@@ -279,7 +279,8 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
 
             for (const [benchName, benches] of benchSet.entries()) {
               // Keep links stable when sets or individual benchmarks are reordered.
-              const id = 'benchmark-' + encodeURIComponent(name) + '/' + encodeURIComponent(benchName);
+              // JSON escapes lone surrogates and keeps the two names unambiguous.
+              const id = 'benchmark-' + encodeURIComponent(JSON.stringify([name, benchName]));
               const item = document.createElement('li');
               const link = document.createElement('a');
               link.href = '#' + id;
