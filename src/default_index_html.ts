@@ -59,6 +59,12 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
       .header-label {
         margin-right: 4px;
       }
+      #benchmark-index {
+        overflow-wrap: anywhere;
+      }
+      #benchmark-index summary {
+        cursor: pointer;
+      }
       .benchmark-set {
         margin: 8px 0;
         width: 100%;
@@ -97,6 +103,10 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
         <a id="repository-link" rel="noopener"></a>
       </div>
     </header>
+    <details id="benchmark-index" hidden>
+      <summary>Jump to a benchmark</summary>
+      <ul id="benchmark-links"></ul>
+    </details>
     <main id="main"></main>
     <footer>
       <button id="dl-button">Download data as JSON</button>
@@ -170,9 +180,13 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
 
         function renderAllChars(dataSets) {
 
-          function renderGraph(parent, name, dataset) {
+          const links = document.getElementById('benchmark-links');
+
+          function renderGraph(parent, name, dataset, id) {
             const canvas = document.createElement('canvas');
             canvas.className = 'benchmark-chart';
+            canvas.id = id;
+            canvas.setAttribute('aria-label', name);
             parent.appendChild(canvas);
 
             const color = toolColors[dataset.length > 0 ? dataset[0].tool : '_'];
@@ -264,7 +278,15 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
             setElem.appendChild(graphsElem);
 
             for (const [benchName, benches] of benchSet.entries()) {
-              renderGraph(graphsElem, benchName, benches)
+              // Keep links stable when sets or individual benchmarks are reordered.
+              const id = 'benchmark-' + encodeURIComponent(name) + '/' + encodeURIComponent(benchName);
+              const item = document.createElement('li');
+              const link = document.createElement('a');
+              link.href = '#' + id;
+              link.textContent = name + ' / ' + benchName;
+              item.appendChild(link);
+              links.appendChild(item);
+              renderGraph(graphsElem, benchName, benches, id);
             }
           }
 
@@ -272,6 +294,7 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
           for (const {name, dataSet} of dataSets) {
             renderBenchSet(name, dataSet, main);
           }
+          document.getElementById('benchmark-index').hidden = links.childElementCount === 0;
         }
 
         renderAllChars(init()); // Start
