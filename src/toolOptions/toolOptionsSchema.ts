@@ -20,6 +20,9 @@ export const TOOL_OPTIONS_SCHEMA = defineToolOptionsSchema({
     go: {
         'force-package-suffix': { type: 'boolean', default: false },
     },
+    pytest: {
+        'use-commit-info': { type: 'boolean', default: false },
+    },
 } as const);
 
 type CamelCase<S extends string> = S extends `${infer H}-${infer T}` ? `${H}${Capitalize<CamelCase<T>>}` : S;

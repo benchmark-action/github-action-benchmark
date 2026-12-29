@@ -9,12 +9,19 @@ function toolOptionsFrom(input: string, tool: ToolType) {
 
 describe('parseToolOptions()', () => {
     it('defaults every tool option when tool-options is not set', () => {
-        A.deepEqual(buildToolOptions('go', new Map()), { go: { forcePackageSuffix: false } });
+        A.deepEqual(buildToolOptions('go', new Map()), {
+            go: { forcePackageSuffix: false },
+            pytest: { useCommitInfo: false },
+        });
     });
 
     it('defaults every tool option when tool-options is empty or blank', () => {
         for (const input of ['', '  \n', '# only a comment\n']) {
-            A.deepEqual(toolOptionsFrom(input, 'go'), { go: { forcePackageSuffix: false } }, JSON.stringify(input));
+            A.deepEqual(
+                toolOptionsFrom(input, 'go'),
+                { go: { forcePackageSuffix: false }, pytest: { useCommitInfo: false } },
+                JSON.stringify(input),
+            );
         }
     });
 

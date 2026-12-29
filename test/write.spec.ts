@@ -195,7 +195,7 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             failThreshold: 2.0,
             ref: undefined,
             benchmarkCommit: undefined,
-            toolOptions: { go: { forcePackageSuffix: false } },
+            toolOptions: { go: { forcePackageSuffix: false }, pytest: { useCommitInfo: false } },
         };
 
         const savedRepository = {
@@ -1016,7 +1016,7 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             failThreshold: 2.0,
             ref: undefined,
             benchmarkCommit: undefined,
-            toolOptions: { go: { forcePackageSuffix: false } },
+            toolOptions: { go: { forcePackageSuffix: false }, pytest: { useCommitInfo: false } },
         };
 
         function gitHistory(

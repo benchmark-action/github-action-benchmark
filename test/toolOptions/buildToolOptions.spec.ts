@@ -3,6 +3,7 @@ import { buildToolOptions } from '../../src/toolOptions/buildToolOptions';
 
 const defaults = {
     go: { forcePackageSuffix: false },
+    pytest: { useCommitInfo: false },
 };
 
 describe('buildToolOptions()', () => {

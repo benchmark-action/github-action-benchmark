@@ -214,6 +214,54 @@ describe('extractResult()', function () {
         },
     );
 
+    describe('tool-options.pytest.use-commit-info', function () {
+        const commitInfoId = '9d55ab0434c9088746ae2d134702d782bf088644';
+        const explicitId = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+        const outputFilePath = path.join(__dirname, 'data', 'extract', 'pytest_output.json');
+        const toolOptions = buildToolOptions('pytest', new Map([['use-commit-info', true]]));
+
+        it('stores the commit id of the pytest output and keeps the triggering commit (#227)', async function () {
+            const config = { toolOptions, tool: 'pytest', outputFilePath } as Config;
+            const { benchmarkCommit, commit } = await extractResult(config);
+            A.deepEqual(benchmarkCommit, { id: commitInfoId });
+            A.deepEqual(commit, dummyWebhookPayload.head_commit);
+        });
+
+        it('is off by default', async function () {
+            const config = { toolOptions: defaultToolOptions, tool: 'pytest', outputFilePath } as Config;
+            A.equal('benchmarkCommit' in (await extractResult(config)), false);
+        });
+
+        it('gives way to the benchmark-commit input', async function () {
+            const config = { toolOptions, tool: 'pytest', outputFilePath, benchmarkCommit: explicitId } as Config;
+            const { benchmarkCommit } = await extractResult(config);
+            A.deepEqual(benchmarkCommit, { id: explicitId });
+        });
+
+        describe('date', function () {
+            const actionTime = Date.UTC(2024, 3, 3, 8, 5, 3, 296);
+            const runTime = Date.UTC(2019, 10, 17, 2, 22, 16, 817);
+
+            beforeEach(function () {
+                jest.spyOn(Date, 'now').mockReturnValue(actionTime);
+            });
+
+            afterEach(function () {
+                jest.restoreAllMocks();
+            });
+
+            it('is the datetime of the pytest output', async function () {
+                const config = { toolOptions, tool: 'pytest', outputFilePath } as Config;
+                A.equal((await extractResult(config)).date, runTime);
+            });
+
+            it('is the time of the action run when the option is off', async function () {
+                const config = { toolOptions: defaultToolOptions, tool: 'pytest', outputFilePath } as Config;
+                A.equal((await extractResult(config)).date, actionTime);
+            });
+        });
+    });
+
     it('collects the commit information from pull_request payload as fallback', async function () {
         dummyGitHubContext.payload = {
             pull_request: {
