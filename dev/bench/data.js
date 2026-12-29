@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798547853105,
+  "lastUpdate": 1798547855632,
   "entries": {
     "Rust Benchmark": [
       {
@@ -76781,6 +76781,36 @@ window.BENCHMARK_DATA = {
           {
             "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
             "value": 2376158490.454489,
+            "unit": "ops/s",
+            "extra": "iterations: 3\nforks: 1\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "63a311ff0964c2b8afd44d08dbd9f8e4a326bd44",
+          "message": "refactor(extract): type parsed tool output instead of any (#395)\n\nReplaces the `any`s in `src/extract.ts` that ESLint warns about with\nreal types. The pull request payload type now lists only the fields that\nare read, and it is asserted, not validated at runtime, as before.\n\nThe error text for invalid tool output is unchanged. It now goes through\na small `getErrorMessage()` helper, which also replaces the inline\nversion in the custom benchmark extractor.\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801139188&installation_model_id=459970&pr_number=395&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F395&variant=show_it_working&signature=18fb1a74b5d463438a9fc3403493b3d7998f06b64dfc2e1f0ab0eed42cce4258\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-light.svg\"><img\nalt=\"Show it working\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark-3x.png\"\nwidth=\"140\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/395?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-29T13:36:11+01:00",
+          "tree_id": "1ae553982ec087b588a89a3f9bda883122e9c334",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/63a311ff0964c2b8afd44d08dbd9f8e4a326bd44"
+        },
+        "date": 1798547845494,
+        "tool": "jmh",
+        "benches": [
+          {
+            "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
+            "value": 1952768662.6879597,
             "unit": "ops/s",
             "extra": "iterations: 3\nforks: 1\nthreads: 1"
           }
