@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798544000241,
+  "lastUpdate": 1798544007213,
   "entries": {
     "Rust Benchmark": [
       {
@@ -30631,6 +30631,60 @@ window.BENCHMARK_DATA = {
             "value": 4,
             "unit": "auxMetricUnits",
             "extra": "34646 times\n4 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "342b85579f38716bf38f9a81e944510bc3047430",
+          "message": "feat(config): add tool-options input for tool-specific options (#376)\n\n### Description\n\n**What changes for users**\n\n- New optional input `tool-options`: a YAML string with options nested\nunder the tool's name. If it is absent or empty, every option keeps its\ndefault, so nothing changes for workflows that do not set it.\n- `go-force-package-suffix` still works, as a deprecated alias of\n`tool-options.go.force-package-suffix`. It now shows a deprecation\nwarning.\n- Errors fail the run, with a message naming the problem: a block for a\ntool other than the current `tool`, unknown option names (the allowed\nones are listed), wrong types, invalid YAML, duplicate keys, or a value\nthat is not a mapping.\n\n**Why**\n\nOne input for tool-specific options, instead of a new root input per\ntool.\n\n**Decisions and trade-offs**\n\n- New dependency [`yaml`](https://www.npmjs.com/package/yaml), which has\nno dependencies of its own. It is pinned to YAML 1.2 core, so `yes` and\n`on` are strings, and booleans must be `true` or `false`.\n- The `default: 'false'` of `go-force-package-suffix` is removed from\n`action.yml`, so the action can tell \"not set\" from \"false\". If the\nalias and `tool-options` disagree, the run fails.\n- In `action-types.yml`, `tool-options` is typed as a plain string,\nbecause the flat format cannot describe the per-tool shape.\n\n**Worth checking**\n\n- An empty `go-force-package-suffix` is treated the same as unset.\n\nAfter:\n\n```yaml\n- uses: benchmark-action/github-action-benchmark@v1\n  with:\n    tool: go\n    output-file-path: output.txt\n    tool-options: |\n      go:\n        force-package-suffix: true\n```\n\n### Test scenario\n\n- [ ] With `tool: go`, set `tool-options` as above and check that the\nbenchmark names get the package suffix\n- [ ] Set `tool-options: \"pytest: {}\"` with `tool: go` and check that\nthe run fails with `'tool-options.pytest' given but tool is go`\n- [ ] Set `go-force-package-suffix: true` and check that the deprecation\nwarning shows in the run log",
+          "timestamp": "2026-12-29T12:32:46+01:00",
+          "tree_id": "bd6946a8bc854a058831a36366ddd7a5900d4b56",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/342b85579f38716bf38f9a81e944510bc3047430"
+        },
+        "date": 1798544003036,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkFib10",
+            "value": 313.4,
+            "unit": "ns/op",
+            "extra": "3840778 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20",
+            "value": 39847,
+            "unit": "ns/op",
+            "extra": "30093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric",
+            "value": 39930,
+            "unit": "ns/op\t         4.000 auxMetricUnits",
+            "extra": "30142 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric - ns/op",
+            "value": 39930,
+            "unit": "ns/op",
+            "extra": "30142 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric - auxMetricUnits",
+            "value": 4,
+            "unit": "auxMetricUnits",
+            "extra": "30142 times\n4 procs"
           }
         ]
       }
