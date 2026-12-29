@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798548230525,
+  "lastUpdate": 1798548254708,
   "entries": {
     "Rust Benchmark": [
       {
@@ -77219,6 +77219,36 @@ window.BENCHMARK_DATA = {
           {
             "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
             "value": 1952768662.6879597,
+            "unit": "ops/s",
+            "extra": "iterations: 3\nforks: 1\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a44a1a3e9b46e8ab60ae0b693a562d273aaf0a0b",
+          "message": "ci: add a Blacksmith series to the benchmark example workflows (#392)\n\nRuns the benchmark example workflows on Blacksmith as well, stored as a\nseparate series, so run-to-run stability can be compared with the\nGitHub-hosted runners.\n\n**What runs where**\n\n- The existing jobs stay on `ubuntu-latest` with the same check names,\nseries names, data paths and alert settings.\n- Each example workflow gets a second job on\n`blacksmith-2vcpu-ubuntu-2404`, a fixed size. Unit tests, lint and the\nrest of CI are unchanged.\n- The Blacksmith jobs run on pushes to master only, never on pull\nrequests.\n\n**Separate series**\n\n- Series names get a ` (Blacksmith)` suffix, and the data goes to\n`dev/bench/blacksmith` on the same `gh-pages` branches, including the\nseparate results repository.\n- The examples that use a cache instead of `gh-pages` get their own\ncache key and path.\n- Alerts stay on the GitHub series only.\n\n**Trade-offs and risks**\n\n- **Prerequisite:** the Blacksmith GitHub app must be installed on the\n`benchmark-action` org with access to this repository. Otherwise these\njobs queue forever.\n- The Blacksmith job waits for the GitHub job, so the two do not race to\npush `gh-pages`. It still runs if the GitHub job fails, because skipping\nit after a noisy GitHub run would bias the comparison. Different\nworkflows can still collide, as they do today, and rely on the action's\npush retry.\n- Both series grow only when master moves, so it takes a number of\nmerges before the variation numbers mean much.\n- The cache-based examples use a fixed cache key, so their stored data\ndoes not grow after the first save. The stability comparison comes from\nthe `gh-pages` series.\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801136793&installation_model_id=459970&pr_number=392&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F392&variant=prove_it_works&signature=463e8b3a958ea0971bda236938b735819c72ba04ee40298374c18dafb9b5fc80\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-light.svg\"><img\nalt=\"Prove it works\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark-3x.png\"\nwidth=\"129\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/392?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-29T13:42:58+01:00",
+          "tree_id": "1c81c6e1cb1726716c23c256c9b5cbd131ecf020",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/a44a1a3e9b46e8ab60ae0b693a562d273aaf0a0b"
+        },
+        "date": 1798548248019,
+        "tool": "jmh",
+        "benches": [
+          {
+            "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
+            "value": 2367910317.439507,
             "unit": "ops/s",
             "extra": "iterations: 3\nforks: 1\nthreads: 1"
           }
