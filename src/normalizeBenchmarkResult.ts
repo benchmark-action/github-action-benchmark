@@ -15,6 +15,13 @@ export function normalizeBenchmarkResult(
     const currentRange = currentBenchResult.range;
     const currentRangeInfo = extractRangeInfo(currentRange);
 
+    // A range which is neither absent, '± <number>' nor relative ('...%') cannot be converted.
+    // Keep the result in its own unit so its range never ends up in a different unit than its value
+    const isRangeConvertible = !currentRange || currentRangeInfo !== undefined || /%\s*$/.test(currentRange);
+    if (!isRangeConvertible) {
+        return currentBenchResult;
+    }
+
     const normalizedValue = normalizeValueByUnit(prevUnit, currentUnit, currentBenchResult.value);
     const normalizedUnit = areUnitsConvertible(prevUnit, currentUnit) ? prevUnit : currentUnit;
     const normalizedRangeInfo = currentRangeInfo
