@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555675862,
+  "lastUpdate": 1798555697995,
   "entries": {
     "Rust Benchmark": [
       {
@@ -73687,6 +73687,42 @@ window.BENCHMARK_DATA = {
           {
             "name": "fib/20",
             "value": 31941,
+            "unit": "ns",
+            "extra": "gctime=0\nmemory=0\nallocs=0\nparams={\"samples\":10000,\"seconds\":5,\"time_tolerance\":0.05,\"overhead\":0,\"gcsample\":false,\"gctrial\":true,\"evals\":1,\"memory_tolerance\":0.01,\"evals_set\":false}"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "epompeii@protonmail.com",
+            "name": "Everett Pompeii",
+            "username": "epompeii"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fd624f1228ba60e5525920052902c31eadd5483f",
+          "message": "docs: add Bencher to Related actions (#237)\n\nHey `github-action-benchmark` team,\nThank you for creating and maintaining this GitHub Action! \nA couple of years ago, I needed to track performance in CI.\nUnfortunately, I was not able to use GitHub, and it needed to work\non-prem. So I had to roll my own solution. This eventually grew to be a\ntool called [Bencher](https://github.com/bencherdev/bencher).\n\nThe backend for Bencher is an open source API server with auth, so it\ncan handle a couple of things that this action cannot, like safely\nbenchmarking pull requests from forks, tracking multiple branches\nside-by-side, etc.\n\nIf you all would prefer to not merge this PR, I would totally\nunderstand. Thank you again for all the hard work.\nYou all's test files have been super helpful for building out the\nbenchmark harness adapters in Bencher.\nI have a shoutout to you all [at the bottom of this\nsection](https://bencher.dev/docs/reference/prior-art/#benchmark-tracking-tools)\nas a thank you!",
+          "timestamp": "2026-12-29T15:45:07+01:00",
+          "tree_id": "bfaebd47c6668bba39c348021df214484feb3256",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/fd624f1228ba60e5525920052902c31eadd5483f"
+        },
+        "date": 1798555693051,
+        "tool": "julia",
+        "benches": [
+          {
+            "name": "fib/10",
+            "value": 361.1933962264151,
+            "unit": "ns",
+            "extra": "gctime=0\nmemory=0\nallocs=0\nparams={\"samples\":10000,\"seconds\":5,\"time_tolerance\":0.05,\"overhead\":0,\"gcsample\":false,\"gctrial\":true,\"evals\":212,\"memory_tolerance\":0.01,\"evals_set\":false}"
+          },
+          {
+            "name": "fib/20",
+            "value": 55042,
             "unit": "ns",
             "extra": "gctime=0\nmemory=0\nallocs=0\nparams={\"samples\":10000,\"seconds\":5,\"time_tolerance\":0.05,\"overhead\":0,\"gcsample\":false,\"gctrial\":true,\"evals\":1,\"memory_tolerance\":0.01,\"evals_set\":false}"
           }
