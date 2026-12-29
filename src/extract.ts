@@ -500,8 +500,6 @@ function isPossibleCalendarDate(datetime: string): boolean {
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-// Uses the commit and the time recorded by pytest-benchmark in its JSON output instead of the commit which
-// triggered the workflow. Information which is not part of the output is taken from the triggering commit.
 function applyPytestCommitInfo(output: string, eventCommit: Commit, now: number): { commit: Commit; date: number } {
     const json: PytestBenchmarkJson = JSON.parse(output);
     const info = json.commit_info;

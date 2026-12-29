@@ -25,7 +25,6 @@ export const TOOL_OPTIONS_SCHEMA = defineToolOptionsSchema({
         'time-unit': { type: 'enum', values: ['ns', 'us', 'ms', 's'], default: 'ns' },
     },
     pytest: {
-        // Store the commit and time recorded in pytest-benchmark's output instead of the triggering commit
         'use-commit-info': { type: 'boolean', default: false },
     },
 } as const);
