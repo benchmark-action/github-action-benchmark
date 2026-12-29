@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - master
+  schedule:
+    - cron: '30 4 * * *'
 
 permissions:
   contents: write
@@ -36,3 +38,30 @@ jobs:
           comment-on-alert: true
           fail-on-alert: true
           alert-comment-cc-users: '@ktrz'
+
+  benchmark-blacksmith:
+    name: Run alert check without using Git branch (Blacksmith)
+    if: github.event_name != 'pull_request'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "stable"
+      - name: Run benchmark
+        run: cd examples/go && go test -bench 'BenchmarkFib' | tee output.txt
+      - name: Download previous benchmark data
+        uses: actions/cache@v6
+        with:
+          path: ./cache/blacksmith
+          key: blacksmith-${{ runner.os }}-benchmark
+      - name: Store benchmark result
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Alert setup example with cache (Blacksmith)
+          tool: 'go'
+          output-file-path: examples/go/output.txt
+          external-data-json-path: ./cache/blacksmith/benchmark-data.json
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          comment-on-alert: false
+          fail-on-alert: false

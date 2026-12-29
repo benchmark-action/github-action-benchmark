@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - master
+  schedule:
+    - cron: '33 2 * * *'
 
 permissions:
   contents: write
@@ -46,3 +48,39 @@ jobs:
           fail-on-alert: true
           alert-comment-cc-users: '@ktrz'
           gh-repository: 'github.com/benchmark-action/github-action-benchmark-results'
+
+  benchmark-blacksmith:
+    name: Run Criterion.rs benchmark example (Blacksmith)
+    needs: benchmark
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain update nightly && rustup default nightly
+      - name: Run benchmark
+        run: cd examples/criterion-rs && cargo +nightly bench -- --output-format bencher | tee output.txt
+
+      - name: Store benchmark result
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Criterion.rs Benchmark (Blacksmith)
+          tool: 'cargo'
+          output-file-path: examples/criterion-rs/output.txt
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: true
+          benchmark-data-dir-path: dev/bench/blacksmith
+          comment-on-alert: false
+          fail-on-alert: false
+
+      - name: Store benchmark result - separate results repo
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Criterion.rs Benchmark (Blacksmith)
+          tool: 'cargo'
+          output-file-path: examples/criterion-rs/output.txt
+          github-token: ${{ secrets.BENCHMARK_ACTION_BOT_TOKEN }}
+          auto-push: true
+          gh-repository: 'github.com/benchmark-action/github-action-benchmark-results'
+          benchmark-data-dir-path: dev/bench/blacksmith
+          comment-on-alert: false
+          fail-on-alert: false
