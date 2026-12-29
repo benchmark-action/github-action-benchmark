@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798547631176,
+  "lastUpdate": 1798547642758,
   "entries": {
     "Rust Benchmark": [
       {
@@ -11446,6 +11446,42 @@ window.BENCHMARK_DATA = {
             "name": "bench_fib_20",
             "value": 15993.48,
             "range": "± 108.46",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "834d6953bd8f3e18dcc05da624fe4efa99d6ff08",
+          "message": "docs: add top-down ordering rule to AGENTS.md (#396)\n\nAdds one rule: code reads top-down, with the entry point or main flow\nfirst and helpers below in the order they are called, so a file can be\nunderstood without scrolling to the end.\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801139425&installation_model_id=459970&pr_number=396&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F396&variant=prove_it_works&signature=d726954642ec90dbe441d407d700659e4393235ec21979e57be5588b860712fc\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-light.svg\"><img\nalt=\"Prove it works\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark-3x.png\"\nwidth=\"129\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/396?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-29T13:33:06+01:00",
+          "tree_id": "941c9919124752625c01703441df8e816e181aac",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/834d6953bd8f3e18dcc05da624fe4efa99d6ff08"
+        },
+        "date": 1798547637373,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "bench_fib_10",
+            "value": 151.67,
+            "range": "± 54.79",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "bench_fib_20",
+            "value": 25216.04,
+            "range": "± 465.22",
             "unit": "ns/iter"
           }
         ]
