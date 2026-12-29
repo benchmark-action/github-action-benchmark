@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798552370386,
+  "lastUpdate": 1798552973862,
   "entries": {
     "Rust Benchmark": [
       {
@@ -52975,6 +52975,44 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.00003917692351994125",
             "extra": "mean: 656.9535149786952 usec\nrounds: 1569"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ffb619ef3cc67b7f01fd607a991f1888c309def",
+          "message": "chore(deps): bump zod, markdown-it, brace-expansion, cross-spawn and js-yaml (#397)",
+          "timestamp": "2026-12-29T15:02:29+01:00",
+          "tree_id": "c0c351914e5e6dd1257d382c9484e062d028f517",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/8ffb619ef3cc67b7f01fd607a991f1888c309def"
+        },
+        "date": 1798552970627,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "bench.py::test_fib_10",
+            "value": 237759.19829960942,
+            "unit": "iter/sec",
+            "range": "stddev: 6.562195412087637e-7",
+            "extra": "mean: 4.205936120039663 usec\nrounds: 114903"
+          },
+          {
+            "name": "bench.py::test_fib_20",
+            "value": 2049.08548362164,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000014311773564705733",
+            "extra": "mean: 488.022587633854 usec\nrounds: 2054"
           }
         ]
       }
