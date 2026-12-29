@@ -1,6 +1,7 @@
 import * as path from 'path';
 import { strict as A } from 'assert';
-import { buildToolOptions, Config, ToolType } from '../src/config';
+import { Config, ToolType } from '../src/config';
+import { buildToolOptions } from '../src/toolOptions/buildToolOptions';
 import { extractResult } from '../src/extract';
 
 const dummyWebhookPayload = {
