@@ -3,8 +3,6 @@ on:
   push:
     branches:
       - master
-  schedule:
-    - cron: '59 2 * * *'
 
 permissions:
   contents: write

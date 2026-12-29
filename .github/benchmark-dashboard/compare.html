@@ -264,7 +264,7 @@
           return groups;
         }
 
-        // The daily runs measure the same commit repeatedly, so the nth run of a commit
+        // Re-running a workflow measures the same commit again, so the nth run of a commit
         // on one runner is paired with its nth run on the other.
         function alignByCommit(github, blacksmith) {
           const groups = [groupByCommit(github), groupByCommit(blacksmith)];

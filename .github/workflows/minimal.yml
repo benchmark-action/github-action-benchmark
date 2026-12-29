@@ -1,5 +1,4 @@
 name: Example for minimal setup
-# No schedule: without a github-token the action can only read the commit from a push payload
 on:
   push:
     branches:
