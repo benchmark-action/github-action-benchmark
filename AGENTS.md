@@ -7,4 +7,4 @@
 - No comments by default. Only a reason the code cannot show.
 - Never `as unknown as T`.
 - New dependencies, actions and tools: look up the current release, give an explicit version.
-- PR descriptions never mention the stack, sibling PRs or test counts.
+- PR descriptions tell the reviewer what they need to know: the change, why, trade-offs, risks. No stack info, no test counts.
