@@ -607,9 +607,10 @@ detection doesn't match your naming conventions.
 
 ##### `pytest`: `use-commit-info`
 
-pytest-benchmark writes the id of the current commit to its JSON output as `commit_info.id`. If set to
-`true`, this action stores that id as the benchmarked commit, as if it were given in the
-[`benchmark-commit`](#benchmark-commit-optional) input:
+pytest-benchmark writes the id of the current commit to its JSON output as `commit_info.id`, and the time
+the benchmarks ran as `datetime`. If set to `true`, this action stores that id as the benchmarked commit, as
+if it were given in the [`benchmark-commit`](#benchmark-commit-optional) input, and that time as the `date`
+of the result:
 
 ```yaml
 - uses: benchmark-action/github-action-benchmark@v1
@@ -628,7 +629,11 @@ The benchmarked commit is the first of these which is available:
    Anything else, such as `unversioned` or `unknown`, is ignored
 3. none, so the commit that triggered the workflow is used
 
-Only the id is read. The date and time in `commit_info` are not used.
+The `date` is read from `datetime` also when the `benchmark-commit` input is set. A `datetime` without a
+timezone is read as UTC. When it is missing or is not a valid timestamp, the time this action runs is stored,
+as without this option. Results stay in the order in which they are stored, whatever their `date` is.
+
+Only the id is read from `commit_info`. The commit times in it are not used.
 
 > [!WARNING]
 > Do not enable this option when the benchmarks run in a different repository or submodule from the code

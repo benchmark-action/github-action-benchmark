@@ -1,3 +1,4 @@
+import { promises as fs } from 'fs';
 import * as path from 'path';
 import { strict as A } from 'assert';
 import { Config, ToolType } from '../src/config';
@@ -236,6 +237,45 @@ describe('extractResult()', function () {
             const config = { toolOptions, tool: 'pytest', outputFilePath, benchmarkCommit: explicitId } as Config;
             const { benchmarkCommit } = await extractResult(config);
             A.deepEqual(benchmarkCommit, { id: explicitId });
+        });
+
+        describe('date', function () {
+            const actionTime = Date.UTC(2024, 3, 3, 8, 5, 3, 296);
+            const runTime = Date.UTC(2019, 10, 17, 2, 22, 16, 817);
+
+            beforeEach(function () {
+                jest.spyOn(Date, 'now').mockReturnValue(actionTime);
+            });
+
+            afterEach(function () {
+                jest.restoreAllMocks();
+            });
+
+            it('is the datetime of the pytest output', async function () {
+                const config = { toolOptions, tool: 'pytest', outputFilePath } as Config;
+                A.equal((await extractResult(config)).date, runTime);
+            });
+
+            it('is the datetime of the pytest output when benchmark-commit is set', async function () {
+                const config = { toolOptions, tool: 'pytest', outputFilePath, benchmarkCommit: explicitId } as Config;
+                A.equal((await extractResult(config)).date, runTime);
+            });
+
+            it('is the time of the action run when the option is off', async function () {
+                const config = { toolOptions: defaultToolOptions, tool: 'pytest', outputFilePath } as Config;
+                A.equal((await extractResult(config)).date, actionTime);
+            });
+
+            it('is the time of the action run when datetime is invalid', async function () {
+                const output = JSON.parse(await fs.readFile(outputFilePath, 'utf8'));
+                jest.spyOn(fs, 'readFile').mockResolvedValue(
+                    JSON.stringify({ ...output, datetime: '2019-02-30T02:22:16Z' }),
+                );
+                const config = { toolOptions, tool: 'pytest', outputFilePath } as Config;
+                const { benchmarkCommit, date } = await extractResult(config);
+                A.equal(date, actionTime);
+                A.deepEqual(benchmarkCommit, { id: commitInfoId });
+            });
         });
     });
 

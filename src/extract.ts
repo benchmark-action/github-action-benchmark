@@ -3,6 +3,7 @@ import { promises as fs } from 'fs';
 import * as github from '@actions/github';
 import { Config, ToolType } from './config';
 import { getPytestCommitId } from './pytest/getPytestCommitId';
+import { getPytestRunTime } from './pytest/getPytestRunTime';
 import { z } from 'zod';
 import { getErrorMessage } from './getErrorMessage';
 
@@ -735,6 +736,7 @@ export async function extractResult(config: Config): Promise<Benchmark> {
     const output = await fs.readFile(config.outputFilePath, 'utf8');
     const { tool, githubToken, ref } = config;
     let { benchmarkCommit } = config;
+    let runTime: number | undefined;
     let benches: BenchmarkResult[];
 
     switch (tool) {
@@ -750,6 +752,7 @@ export async function extractResult(config: Config): Promise<Benchmark> {
         case 'pytest':
             benches = extractPytestResult(output);
             benchmarkCommit ??= getPytestCommitId(output, config.toolOptions.pytest);
+            runTime = getPytestRunTime(output, config.toolOptions.pytest);
             break;
         case 'googlecpp':
             benches = extractGoogleCppResult(output);
@@ -788,7 +791,7 @@ export async function extractResult(config: Config): Promise<Benchmark> {
     return {
         commit,
         ...(benchmarkCommit && { benchmarkCommit: { id: benchmarkCommit } }),
-        date: Date.now(),
+        date: runTime ?? Date.now(),
         tool,
         benches,
     };
