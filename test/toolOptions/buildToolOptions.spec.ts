@@ -4,6 +4,7 @@ import { buildToolOptions } from '../../src/toolOptions/buildToolOptions';
 const defaults = {
     go: { forcePackageSuffix: false },
     benchmarkdotnet: { timeUnit: 'ns' },
+    pytest: { useCommitInfo: false },
 };
 
 describe('buildToolOptions()', () => {
@@ -41,5 +42,16 @@ describe('buildToolOptions()', () => {
 
     it('keeps the benchmarkdotnet time unit default for other tools', () => {
         A.deepEqual(buildToolOptions('go', new Map([['time-unit', 'ms']])), defaults);
+    });
+
+    it('applies the pytest use-commit-info option', () => {
+        A.deepEqual(buildToolOptions('pytest', new Map([['use-commit-info', true]])), {
+            ...defaults,
+            pytest: { useCommitInfo: true },
+        });
+    });
+
+    it('keeps the pytest use-commit-info default for other tools', () => {
+        A.deepEqual(buildToolOptions('benchmarkdotnet', new Map([['use-commit-info', true]])), defaults);
     });
 });
