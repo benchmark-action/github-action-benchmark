@@ -1,10 +1,11 @@
-/** @type {import('ts-jest/dist/types').InitialOptionsTsJest} */
+const esmOnlyPackages = ['@octokit', 'before-after-hook', 'universal-user-agent', 'json-with-bigint', 'content-type'];
+
+/** @type {import('jest').Config} */
 module.exports = {
-    globals: {
-        'ts-jest': {
-            tsconfig: 'tsconfig.spec.json',
-        },
-    },
-    preset: 'ts-jest',
     testEnvironment: 'node',
+    transform: {
+        '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.spec.json' }],
+        '^.+\\.js$': ['babel-jest', { plugins: ['@babel/plugin-transform-modules-commonjs'] }],
+    },
+    transformIgnorePatterns: [`/node_modules/(?!(${esmOnlyPackages.join('|')})/)`],
 };
