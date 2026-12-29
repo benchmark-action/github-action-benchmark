@@ -13,8 +13,8 @@ and machine-friendly JSON output, please choose the latter.
 Adding support for new benchmarking tools is welcome!
 
 1. Add your tool name in `src/config.ts`
-2. Implement the logic to extract benchmark results from output in `src/extract.ts`
-3. Add tests for your tool under `test/*.ts`
+2. Implement the logic to extract benchmark results from output in its own small file under `src/` (a folder per feature); `src/config.ts` and `src/extract.ts` only wire it in
+3. Add tests for your tool under `test/`, mirroring the `src/` layout
 4. Add your tool's color in `default_index_html.ts`
 5. Add example project under `examples/` directory
 6. Add workflow to run the example project under `.github/workflows/` directory
