@@ -41,7 +41,8 @@ jobs:
 
   benchmark-blacksmith:
     name: Run alert check without using Git branch (Blacksmith)
-    if: github.event_name != 'pull_request'
+    needs: benchmark
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v7
