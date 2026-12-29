@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798553027031,
+  "lastUpdate": 1798553034755,
   "entries": {
     "Rust Benchmark": [
       {
@@ -76067,6 +76067,42 @@ window.BENCHMARK_DATA = {
             "value": 43.19327452778816,
             "unit": "ns",
             "range": "± 0.1625989639398697"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ffb619ef3cc67b7f01fd607a991f1888c309def",
+          "message": "chore(deps): bump zod, markdown-it, brace-expansion, cross-spawn and js-yaml (#397)",
+          "timestamp": "2026-12-29T15:02:29+01:00",
+          "tree_id": "c0c351914e5e6dd1257d382c9484e062d028f517",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/8ffb619ef3cc67b7f01fd607a991f1888c309def"
+        },
+        "date": 1798553029454,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Sample.Benchmarks.Fib10",
+            "value": 14.75523369936716,
+            "unit": "ns",
+            "range": "± 0.3775562300379856"
+          },
+          {
+            "name": "Sample.Benchmarks.Fib20",
+            "value": 25.407834818586707,
+            "unit": "ns",
+            "range": "± 0.48502186901037814"
           }
         ]
       }
