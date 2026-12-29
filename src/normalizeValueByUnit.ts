@@ -1,6 +1,5 @@
 import { canonicalizeUnit } from './canonicalizeUnit';
 
-// Returns the number of steps between the units in the same scale, or undefined when they cannot be converted
 function unitIndexDiff(prevUnit: string, currentUnit: string): number | undefined {
     const prev = canonicalizeUnit(prevUnit);
     const current = canonicalizeUnit(currentUnit);
