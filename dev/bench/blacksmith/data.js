@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798551796417,
+  "lastUpdate": 1798551798478,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -544,6 +544,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.18%",
             "unit": "ops/sec",
             "extra": "97 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9188647ed74a2eb38233039b1b0191ddab0ba58d",
+          "message": "chore(deps-dev): bump @babel/core from 7.23.9 to 7.29.7 (#369)\n\nBumps\n[@babel/core](https://github.com/babel/babel/tree/HEAD/packages/babel-core)\nfrom 7.23.9 to 7.29.7.\n<details>\n<summary>Release notes</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/babel/babel/releases\">@​babel/core's\nreleases</a>.</em></p>\n<blockquote>\n<h2>v7.29.7 (2026-05-25)</h2>\n<p>Re-release all packages with npm provenance attestations</p>\n<h2>v7.29.6 (2026-05-25)</h2>\n<h4>:bug: Bug Fix</h4>\n<ul>\n<li><code>babel-generator</code>\n<ul>\n<li><a\nhref=\"https://redirect.github.com/babel/babel/pull/18014\">#18014</a>\nCatchup source map position in preserveFormat (<a\nhref=\"https://github.com/nicolo-ribaudo\"><code>@​nicolo-ribaudo</code></a>)</li>\n</ul>\n</li>\n<li><code>babel-core</code>\n<ul>\n<li><a\nhref=\"https://redirect.github.com/babel/babel/pull/18001\">#18001</a>\n[7.x packport]Improve input source map handling (<a\nhref=\"https://github.com/JLHwung\"><code>@​JLHwung</code></a>)</li>\n</ul>\n</li>\n<li><code>babel-core</code>, <code>babel-generator</code>\n<ul>\n<li><a\nhref=\"https://redirect.github.com/babel/babel/pull/17998\">#17998</a>\nPreserve original identifier names from input sourcemaps (<a\nhref=\"https://github.com/babel/babel/tree/HEAD/packages/babel-core/issues/17992\">#17992</a>)\n(<a href=\"https://github.com/Andarist\"><code>@​Andarist</code></a>)</li>\n</ul>\n</li>\n</ul>\n<h4>Committers: 3</h4>\n<ul>\n<li>Huáng Jùnliàng (<a\nhref=\"https://github.com/JLHwung\"><code>@​JLHwung</code></a>)</li>\n<li>Mateusz Burzyński (<a\nhref=\"https://github.com/Andarist\"><code>@​Andarist</code></a>)</li>\n<li>Nicolò Ribaudo (<a\nhref=\"https://github.com/nicolo-ribaudo\"><code>@​nicolo-ribaudo</code></a>)</li>\n</ul>\n<h2>v7.29.5 (2026-05-05)</h2>\n<h4>:house:  Internal</h4>\n<ul>\n<li><code>babel-preset-env</code>\n<ul>\n<li>Update <code>@babel/*</code> dependencies</li>\n</ul>\n</li>\n</ul>\n<h2>v7.29.4 (2026-05-05)</h2>\n<h4>:bug: Bug Fix</h4>\n<ul>\n<li><code>babel-plugin-transform-modules-systemjs</code>\n<ul>\n<li><a\nhref=\"https://redirect.github.com/babel/babel/pull/17974\">#17974</a>\n[7.x backport]fix(systemjs): improve module string name support (<a\nhref=\"https://github.com/JLHwung\"><code>@​JLHwung</code></a>)</li>\n</ul>\n</li>\n</ul>\n<h4>Committers: 1</h4>\n<ul>\n<li>Huáng Jùnliàng (<a\nhref=\"https://github.com/JLHwung\"><code>@​JLHwung</code></a>)</li>\n</ul>\n<h2>v7.29.3 (2026-04-30)</h2>\n<h4>:eyeglasses: Spec Compliance</h4>\n<ul>\n<li><code>babel-parser</code>\n<ul>\n<li><a\nhref=\"https://redirect.github.com/babel/babel/pull/17923\">#17923</a>\nSupport flow extends bound (<a\nhref=\"https://github.com/JLHwung\"><code>@​JLHwung</code></a>)</li>\n</ul>\n</li>\n</ul>\n<h4>:bug: Bug Fix</h4>\n<ul>\n<li><code>babel-helper-create-class-features-plugin</code>,\n<code>babel-plugin-proposal-decorators</code>\n<ul>\n<li><a\nhref=\"https://redirect.github.com/babel/babel/pull/17931\">#17931</a>\nfix(decorators): replace super within all removed static elements (<a\nhref=\"https://github.com/JLHwung\"><code>@​JLHwung</code></a>)</li>\n</ul>\n</li>\n<li><code>babel-register</code>\n<ul>\n<li><a\nhref=\"https://redirect.github.com/babel/babel/pull/17915\">#17915</a> Fix\nthread synchronization issues in <code>@babel/register</code> (<a\nhref=\"https://github.com/liuxingbaoyu\"><code>@​liuxingbaoyu</code></a>)</li>\n</ul>\n</li>\n<li><code>babel-compat-data</code>,\n<code>babel-plugin-bugfix-safari-rest-destructuring-rhs-array</code>,\n<code>babel-preset-env</code>\n<ul>\n<li><a\nhref=\"https://redirect.github.com/babel/babel/pull/17788\">#17788</a> Add\nbugfix plugin for Safari array rest destructuring bug (<a\nhref=\"https://github.com/JLHwung\"><code>@​JLHwung</code></a>)</li>\n</ul>\n</li>\n</ul>\n<h4>:nail_care: Polish</h4>\n<ul>\n<li><code>babel-parser</code></li>\n</ul>\n<!-- raw HTML omitted -->\n</blockquote>\n<p>... (truncated)</p>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/babel/babel/commit/4fba7541180bf5f58256d8e358b544e3831ad090\"><code>4fba754</code></a>\nv7.29.7</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/04ea6b27fdac8f40c3481aec2080ac9678779509\"><code>04ea6b2</code></a>\nv7.29.6</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/99f498a9b9fa0b900d603fbe8f6601bb3b9e42bb\"><code>99f498a</code></a>\n[7.x packport]Improve input source map handling (<a\nhref=\"https://github.com/babel/babel/tree/HEAD/packages/babel-core/issues/18001\">#18001</a>)</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/feba0a3654c596bd369d1ef1231f5d56666d56dc\"><code>feba0a3</code></a>\nPreserve original identifier names from input sourcemaps (<a\nhref=\"https://github.com/babel/babel/tree/HEAD/packages/babel-core/issues/17992\">#17992</a>)\n(<a\nhref=\"https://github.com/babel/babel/tree/HEAD/packages/babel-core/issues/17998\">#17998</a>)</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/aa8394e454337d118ac3d40bfa3ee1a3cb3f3ed2\"><code>aa8394e</code></a>\nv7.29.0</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/ad0d03f0c92404a60ec6b1c12f15febd38e2397a\"><code>ad0d03f</code></a>\n[7.x backport] feat: Allow specifying startLine in code frame (<a\nhref=\"https://github.com/babel/babel/tree/HEAD/packages/babel-core/issues/17739\">#17739</a>)</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/d7f400889567ae18ef9ac41b024b5120f6060e17\"><code>d7f4008</code></a>\nv7.28.6</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/e130225028e93e106135586f344cfa44c4aac847\"><code>e130225</code></a>\nPolish(standalone): improve message on invalid preset/plugin (<a\nhref=\"https://github.com/babel/babel/tree/HEAD/packages/babel-core/issues/17606\">#17606</a>)</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/99dcba5e71de3bd81ce14077cfa5b6df58e9b177\"><code>99dcba5</code></a>\nchore: enable some ts-eslint rules (<a\nhref=\"https://github.com/babel/babel/tree/HEAD/packages/babel-core/issues/17592\">#17592</a>)</li>\n<li><a\nhref=\"https://github.com/babel/babel/commit/c92c4919771105140015167f25f7bacac77c90d9\"><code>c92c491</code></a>\nImprove Unicode handling in code-frame tokenizer (<a\nhref=\"https://github.com/babel/babel/tree/HEAD/packages/babel-core/issues/17589\">#17589</a>)</li>\n<li>Additional commits viewable in <a\nhref=\"https://github.com/babel/babel/commits/v7.29.7/packages/babel-core\">compare\nview</a></li>\n</ul>\n</details>\n<details>\n<summary>Maintainer changes</summary>\n<p>This version was pushed to npm by <a\nhref=\"https://www.npmjs.com/~GitHub%20Actions\">GitHub Actions</a>, a new\nreleaser for <code>@​babel/core</code> since your current version.</p>\n</details>\n<br />\n\n\n[![Dependabot compatibility\nscore](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=@babel/core&package-manager=npm_and_yarn&previous-version=7.23.9&new-version=7.29.7)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)\n\nDependabot will resolve any conflicts with this PR as long as you don't\nalter it yourself. You can also trigger a rebase manually by commenting\n`@dependabot rebase`.\n\n[//]: # (dependabot-automerge-start)\n[//]: # (dependabot-automerge-end)\n\n---\n\n<details>\n<summary>Dependabot commands and options</summary>\n<br />\n\nYou can trigger Dependabot actions by commenting on this PR:\n- `@dependabot rebase` will rebase this PR\n- `@dependabot recreate` will recreate this PR, overwriting any edits\nthat have been made to it\n- `@dependabot show <dependency name> ignore conditions` will show all\nof the ignore conditions of the specified dependency\n- `@dependabot ignore this major version` will close this PR and stop\nDependabot creating any more for this major version (unless you reopen\nthe PR or upgrade to it yourself)\n- `@dependabot ignore this minor version` will close this PR and stop\nDependabot creating any more for this minor version (unless you reopen\nthe PR or upgrade to it yourself)\n- `@dependabot ignore this dependency` will close this PR and stop\nDependabot creating any more for this dependency (unless you reopen the\nPR or upgrade to it yourself)\nYou can disable automated security fix PRs for this repo from the\n[Security Alerts\npage](https://github.com/benchmark-action/github-action-benchmark/network/alerts).\n\n</details>\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-29T14:41:35+01:00",
+          "tree_id": "7d9b3beb4b7efa8b785dfdfaf77a13c5ebafb567",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/9188647ed74a2eb38233039b1b0191ddab0ba58d"
+        },
+        "date": 1798551794889,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "fib(10)",
+            "value": 2893672,
+            "range": "±1.06%",
+            "unit": "ops/sec",
+            "extra": "97 samples"
+          },
+          {
+            "name": "fib(20)",
+            "value": 24041,
+            "range": "±0.64%",
+            "unit": "ops/sec",
+            "extra": "94 samples"
           }
         ]
       }
