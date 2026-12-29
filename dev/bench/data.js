@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555335907,
+  "lastUpdate": 1798555338330,
   "entries": {
     "Rust Benchmark": [
       {
@@ -53653,6 +53653,44 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.00002308213810316655",
             "extra": "mean: 907.7980895116748 usec\nrounds: 1106"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "moymoymox@gmail.com",
+            "name": "Motoyuki Kimura",
+            "username": "mox692"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ca7b1be96b34235866a2c9626e6d6b6279222aef",
+          "message": "chore: update `gh-pages-branch` description (#313)\n\nBased on other examples in the README, this doesn't seem to be a\nrequired field.",
+          "timestamp": "2026-12-29T15:41:51+01:00",
+          "tree_id": "c221da3fcdd2a22ebe7702e0e918a296c3371c0e",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/ca7b1be96b34235866a2c9626e6d6b6279222aef"
+        },
+        "date": 1798555333884,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "bench.py::test_fib_10",
+            "value": 156175.3108883085,
+            "unit": "iter/sec",
+            "range": "stddev: 8.165667531717786e-7",
+            "extra": "mean: 6.403060729074952 usec\nrounds: 84984"
+          },
+          {
+            "name": "bench.py::test_fib_20",
+            "value": 1257.9966062723831,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000027888218367723614",
+            "extra": "mean: 794.9147040731195 usec\nrounds: 1203"
           }
         ]
       }
