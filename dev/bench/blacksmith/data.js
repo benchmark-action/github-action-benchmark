@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798554135053,
+  "lastUpdate": 1798554854493,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -1450,6 +1450,42 @@ window.BENCHMARK_DATA = {
             "value": 12435.99318436718,
             "unit": "ns/iter",
             "extra": "iterations: 57955\ncpu: 12377.0308687775 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d99160e9d42d6cf8542c12634580f75f473f38f5",
+          "message": "chore(deps): bump @actions/github to 8.0.1 (#398)\n\n## Change\n\nBumps `@actions/github` from 5.1.1 to 8.0.1. This is a **runtime**\ndependency: `scripts/prepare-release.sh` ships production `node_modules`\non the release branch, so this changes what the action runs.\n\nReplaces #345, #341 and #340.\n\n## Why 8 and not 9\n\n`@actions/github` 9.x is ESM-only. This repo compiles to CommonJS, and\n`require('@actions/github')` on 9.x fails with\n`ERR_PACKAGE_PATH_NOT_EXPORTED`. 8.0.1 still ships a CommonJS entry. It\npulls in the ESM-only `@octokit/*` v7+ packages, and Node 24 (`using:\nnode24`) loads those through `require()` without problems.\n\nThis also clears the 6 moderate `@octokit/*` ReDoS advisories, so `npm\naudit --omit=dev` now reports 0 vulnerabilities.\n\n## Jest change\n\nJest's module loader cannot `require()` ESM, so any suite that loads the\nreal `@actions/github` broke. Today that is\n`test/extractGoResult.spec.ts`: it imports `src/extract.ts`, and\n`src/extract.ts` imports `@actions/github`. The other suites mock the\nmodule.\n\n`jest.config.js` now transforms only the ESM-only packages in that\ndependency chain (`@octokit/*`, `before-after-hook`,\n`universal-user-agent`, `json-with-bigint`, `content-type`) with\n`babel-jest` and `@babel/plugin-transform-modules-commonjs`. This adds\none devDependency, on 7.x to match the `@babel/core` 7 that Jest 29\nships with. TypeScript still goes through ts-jest with full\ntype-checking. The config moves from the deprecated `globals['ts-jest']`\nto the `transform` form.\n\nWhy not the alternatives:\n- **A second ts-jest entry for `.js`:** ts-jest caches one config per\nJest config, so a second entry silently reuses the first one's options.\n- **`isolatedModules` on the single ts-jest entry:** it works, but it\nwould turn off type-checking for every spec.\n- **Moving `extractGoResult` out of `extract.ts` to avoid the import:**\nit would only fix the one spec, and the next suite that loads the real\nmodule would break the same way.\n\nTrade-off: if a future `@actions/github` release adds a new ESM-only\ntransitive package, the list needs that package added. The failure is\nloud: \"Cannot use import statement outside a module\", naming the\npackage.\n\n## Source changes\n\nNone. `src/` compiles against the 8.x types unchanged.\n\n## Runtime checks (no network, dummy token)\n\nThese were run against the built `dist`, once with the full dev tree and\nonce with a fresh `npm ci --omit=dev` copy, which mirrors what is\nreleased:\n- `getOctokit('dummy').rest.repos.getCommit`,\n`repos.createCommitComment`, `pulls.listReviews`, `pulls.createReview`\nand `pulls.updateReview` are all functions.\n- Every built module that imports `@actions/github` loads through\n`require()`. These are `extract`, `write`, `git`,\n`comment/leavePRComment`, `comment/leaveCommitComment` and\n`comment/findExistingPRReviewId`.\n- With a stubbed `request` hook, `repos.getCommit` and\n`pulls.createReview` resolve to the expected routes. This exercises the\nrequest pipeline without sending anything.\n- `node dist/src/index.js` with no inputs gets past module loading and\nfails on input validation, as expected.\n\nCI's example jobs use a real token, and they exercise the commit comment\nand PR review calls end to end.",
+          "timestamp": "2026-12-29T15:33:19+01:00",
+          "tree_id": "29e0eef433a0f4a110dcbe2ae7d153bb9177b2d7",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/d99160e9d42d6cf8542c12634580f75f473f38f5"
+        },
+        "date": 1798554850936,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "fib_10",
+            "value": 93.36624078119004,
+            "unit": "ns/iter",
+            "extra": "iterations: 7364969\ncpu: 92.39978158767539 ns\nthreads: 1"
+          },
+          {
+            "name": "fib_20",
+            "value": 12300.42280167352,
+            "unit": "ns/iter",
+            "extra": "iterations: 54496\ncpu: 12228.584978714032 ns\nthreads: 1"
           }
         ]
       }
