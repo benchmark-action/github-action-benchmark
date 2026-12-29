@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555412713,
+  "lastUpdate": 1798555423943,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -988,6 +988,44 @@ window.BENCHMARK_DATA = {
             "name": "Fibonacci 20",
             "value": 3.43563,
             "range": "± 76.5195",
+            "unit": "us",
+            "extra": "100 samples\n6 iterations"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "moymoymox@gmail.com",
+            "name": "Motoyuki Kimura",
+            "username": "mox692"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ca7b1be96b34235866a2c9626e6d6b6279222aef",
+          "message": "chore: update `gh-pages-branch` description (#313)\n\nBased on other examples in the README, this doesn't seem to be a\nrequired field.",
+          "timestamp": "2026-12-29T15:41:51+01:00",
+          "tree_id": "c221da3fcdd2a22ebe7702e0e918a296c3371c0e",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/ca7b1be96b34235866a2c9626e6d6b6279222aef"
+        },
+        "date": 1798555419275,
+        "tool": "catch2",
+        "benches": [
+          {
+            "name": "Fibonacci 10",
+            "value": 43.984,
+            "range": "± 1.51693",
+            "unit": "ns",
+            "extra": "100 samples\n429 iterations"
+          },
+          {
+            "name": "Fibonacci 20",
+            "value": 4.20121,
+            "range": "± 164.784",
             "unit": "us",
             "extra": "100 samples\n6 iterations"
           }
