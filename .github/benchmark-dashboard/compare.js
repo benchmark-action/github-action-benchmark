@@ -269,7 +269,7 @@
 
   function render() {
     const params = new URLSearchParams(location.hash.slice(1));
-    const tab = params.get('tab') in runners || params.get('tab') === 'compare' ? params.get('tab') : 'github';
+    const tab = [...Object.keys(runners), 'compare'].includes(params.get('tab')) ? params.get('tab') : 'github';
     const suite = params.get('suite') || '';
 
     for (const link of document.querySelectorAll('nav a')) {
