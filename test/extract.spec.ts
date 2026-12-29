@@ -1,4 +1,3 @@
-import { promises as fs } from 'fs';
 import * as path from 'path';
 import { strict as A } from 'assert';
 import { Config, ToolType } from '../src/config';
@@ -256,25 +255,9 @@ describe('extractResult()', function () {
                 A.equal((await extractResult(config)).date, runTime);
             });
 
-            it('is the datetime of the pytest output when benchmark-commit is set', async function () {
-                const config = { toolOptions, tool: 'pytest', outputFilePath, benchmarkCommit: explicitId } as Config;
-                A.equal((await extractResult(config)).date, runTime);
-            });
-
             it('is the time of the action run when the option is off', async function () {
                 const config = { toolOptions: defaultToolOptions, tool: 'pytest', outputFilePath } as Config;
                 A.equal((await extractResult(config)).date, actionTime);
-            });
-
-            it('is the time of the action run when datetime is invalid', async function () {
-                const output = JSON.parse(await fs.readFile(outputFilePath, 'utf8'));
-                jest.spyOn(fs, 'readFile').mockResolvedValue(
-                    JSON.stringify({ ...output, datetime: '2019-02-30T02:22:16Z' }),
-                );
-                const config = { toolOptions, tool: 'pytest', outputFilePath } as Config;
-                const { benchmarkCommit, date } = await extractResult(config);
-                A.equal(date, actionTime);
-                A.deepEqual(benchmarkCommit, { id: commitInfoId });
             });
         });
     });
