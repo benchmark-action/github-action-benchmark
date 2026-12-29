@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555226004,
+  "lastUpdate": 1798555360081,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -1690,6 +1690,42 @@ window.BENCHMARK_DATA = {
             "value": 12300.42280167352,
             "unit": "ns/iter",
             "extra": "iterations: 54496\ncpu: 12228.584978714032 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "moymoymox@gmail.com",
+            "name": "Motoyuki Kimura",
+            "username": "mox692"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ca7b1be96b34235866a2c9626e6d6b6279222aef",
+          "message": "chore: update `gh-pages-branch` description (#313)\n\nBased on other examples in the README, this doesn't seem to be a\nrequired field.",
+          "timestamp": "2026-12-29T15:41:51+01:00",
+          "tree_id": "c221da3fcdd2a22ebe7702e0e918a296c3371c0e",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/ca7b1be96b34235866a2c9626e6d6b6279222aef"
+        },
+        "date": 1798555355985,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "fib_10",
+            "value": 93.67362183527722,
+            "unit": "ns/iter",
+            "extra": "iterations: 7587355\ncpu: 93.58869961930081 ns\nthreads: 1"
+          },
+          {
+            "name": "fib_20",
+            "value": 12007.09740787494,
+            "unit": "ns/iter",
+            "extra": "iterations: 57829\ncpu: 11999.273634335714 ns\nthreads: 1"
           }
         ]
       }
