@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798553093052,
+  "lastUpdate": 1798553180158,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -1995,6 +1995,66 @@ window.BENCHMARK_DATA = {
             "name": "Fibonacci/Recursive/21",
             "value": 19958,
             "range": "± 1349",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/21",
+            "value": 1,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ffb619ef3cc67b7f01fd607a991f1888c309def",
+          "message": "chore(deps): bump zod, markdown-it, brace-expansion, cross-spawn and js-yaml (#397)",
+          "timestamp": "2026-12-29T15:02:29+01:00",
+          "tree_id": "c0c351914e5e6dd1257d382c9484e062d028f517",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/8ffb619ef3cc67b7f01fd607a991f1888c309def"
+        },
+        "date": 1798553176576,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "BenchFib10",
+            "value": 98,
+            "range": "± 3",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "BenchFib20",
+            "value": 12792,
+            "range": "± 700",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/20",
+            "value": 12189,
+            "range": "± 466",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/20",
+            "value": 1,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/21",
+            "value": 20505,
+            "range": "± 703",
             "unit": "ns/iter"
           },
           {
