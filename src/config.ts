@@ -2,6 +2,7 @@ import * as core from '@actions/core';
 import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { resolveBenchmarkCommit } from './benchmarkCommit/resolveBenchmarkCommit';
 import { buildToolOptions } from './toolOptions/buildToolOptions';
 import { parseToolOptions } from './toolOptions/parseToolOptions';
 import { resolveGoForcePackageSuffix } from './toolOptions/resolveGoForcePackageSuffix';
@@ -29,6 +30,7 @@ export interface Config {
     externalDataJsonPath: string | undefined;
     maxItemsInChart: number | null;
     ref: string | undefined;
+    benchmarkCommit: string | undefined;
     toolOptions: ToolOptions;
 }
 
@@ -233,6 +235,7 @@ export async function configFromJobInput(): Promise<Config> {
     const name: string = core.getInput('name');
     const githubToken: string | undefined = core.getInput('github-token') || undefined;
     const ref: string | undefined = core.getInput('ref') || undefined;
+    const benchmarkCommit = resolveBenchmarkCommit(core.getInput('benchmark-commit'));
     const autoPush = getBoolInput('auto-push');
     const skipFetchGhPages = getBoolInput('skip-fetch-gh-pages');
     const commentAlways = getBoolInput('comment-always');
@@ -300,6 +303,7 @@ export async function configFromJobInput(): Promise<Config> {
         maxItemsInChart,
         failThreshold,
         ref,
+        benchmarkCommit,
         toolOptions,
     };
 }

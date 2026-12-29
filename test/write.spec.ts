@@ -194,6 +194,7 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             maxItemsInChart: null,
             failThreshold: 2.0,
             ref: undefined,
+            benchmarkCommit: undefined,
             toolOptions: { go: { forcePackageSuffix: false } },
         };
 
@@ -1014,6 +1015,7 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             maxItemsInChart: null,
             failThreshold: 2.0,
             ref: undefined,
+            benchmarkCommit: undefined,
             toolOptions: { go: { forcePackageSuffix: false } },
         };
 

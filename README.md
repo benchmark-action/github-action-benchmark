@@ -436,6 +436,37 @@ GitHub API access token.
 
 Ref to use for reporting the commit
 
+#### `benchmark-commit` (Optional)
+
+- Type: String
+- Default: N/A
+
+Id of the commit that was benchmarked, as 7 to 40 hexadecimal characters. Set it when that is not the commit
+that triggered the workflow, for example when the benchmarks run in one repository and the output file is
+pushed to another one. It works with every tool.
+
+The chart shows this id, and results with the same id are not compared with each other, so always give it in
+the same length. Links in the chart and commit comments still use the commit that triggered the workflow,
+because the benchmarked commit may not exist in this repository.
+
+For example, pytest-benchmark writes the id of the benchmarked commit to its output file:
+
+```yaml
+- name: Read the benchmarked commit
+  id: benchmarked
+  run: echo "commit=$(jq -r .commit_info.id output.json)" >> "$GITHUB_OUTPUT"
+- name: Store benchmark result
+  uses: benchmark-action/github-action-benchmark@v1
+  with:
+    tool: 'pytest'
+    output-file-path: output.json
+    benchmark-commit: ${{ steps.benchmarked.outputs.commit }}
+```
+
+An `index.html` that already exists on your GitHub Pages branch is not updated by this action. To show the
+benchmarked commit in the chart, delete the file so that the next run creates it again, or change your
+customized version.
+
 #### `auto-push` (Optional)
 
 - Type: Boolean

@@ -42,6 +42,7 @@ interface PullRequest {
 
 export interface Benchmark {
     commit: Commit;
+    benchmarkCommit?: { id: string };
     date: number;
     tool: ToolType;
     benches: BenchmarkResult[];
@@ -718,7 +719,7 @@ function extractLuauBenchmarkResult(output: string): BenchmarkResult[] {
 
 export async function extractResult(config: Config): Promise<Benchmark> {
     const output = await fs.readFile(config.outputFilePath, 'utf8');
-    const { tool, githubToken, ref } = config;
+    const { tool, githubToken, ref, benchmarkCommit } = config;
     let benches: BenchmarkResult[];
 
     switch (tool) {
@@ -770,6 +771,7 @@ export async function extractResult(config: Config): Promise<Benchmark> {
 
     return {
         commit,
+        ...(benchmarkCommit && { benchmarkCommit: { id: benchmarkCommit } }),
         date: Date.now(),
         tool,
         benches,

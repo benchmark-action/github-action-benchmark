@@ -130,9 +130,9 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
           function collectBenchesPerTestCase(entries) {
             const map = new Map();
             for (const entry of entries) {
-              const {commit, date, tool, benches} = entry;
+              const {commit, benchmarkCommit, date, tool, benches} = entry;
               for (const bench of benches) {
-                const result = { commit, date, tool, bench };
+                const result = { commit, benchmarkCommit, date, tool, bench };
                 const arr = map.get(bench.name);
                 if (arr === undefined) {
                   map.set(bench.name, [result]);
@@ -177,7 +177,7 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
 
             const color = toolColors[dataset.length > 0 ? dataset[0].tool : '_'];
             const data = {
-              labels: dataset.map(d => d.commit.id.slice(0, 7)),
+              labels: dataset.map(d => (d.benchmarkCommit || d.commit).id.slice(0, 7)),
               datasets: [
                 {
                   label: name,
