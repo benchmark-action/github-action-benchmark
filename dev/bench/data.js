@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798547812200,
+  "lastUpdate": 1798547833161,
   "entries": {
     "Rust Benchmark": [
       {
@@ -51823,6 +51823,44 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.000012350733482308284",
             "extra": "mean: 729.1692559171681 usec\nrounds: 1352"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "63a311ff0964c2b8afd44d08dbd9f8e4a326bd44",
+          "message": "refactor(extract): type parsed tool output instead of any (#395)\n\nReplaces the `any`s in `src/extract.ts` that ESLint warns about with\nreal types. The pull request payload type now lists only the fields that\nare read, and it is asserted, not validated at runtime, as before.\n\nThe error text for invalid tool output is unchanged. It now goes through\na small `getErrorMessage()` helper, which also replaces the inline\nversion in the custom benchmark extractor.\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801139188&installation_model_id=459970&pr_number=395&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F395&variant=show_it_working&signature=18fb1a74b5d463438a9fc3403493b3d7998f06b64dfc2e1f0ab0eed42cce4258\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-light.svg\"><img\nalt=\"Show it working\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark-3x.png\"\nwidth=\"140\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/395?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-29T13:36:11+01:00",
+          "tree_id": "1ae553982ec087b588a89a3f9bda883122e9c334",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/63a311ff0964c2b8afd44d08dbd9f8e4a326bd44"
+        },
+        "date": 1798547830390,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "bench.py::test_fib_10",
+            "value": 265782.2579566974,
+            "unit": "iter/sec",
+            "range": "stddev: 4.858499940618223e-7",
+            "extra": "mean: 3.7624783824469024 usec\nrounds: 113727"
+          },
+          {
+            "name": "bench.py::test_fib_20",
+            "value": 2171.5607047676635,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000015294484481943777",
+            "extra": "mean: 460.49829406311284 usec\nrounds: 2156"
           }
         ]
       }
