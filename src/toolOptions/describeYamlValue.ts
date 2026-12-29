@@ -1,4 +1,3 @@
-// Describes a parsed YAML value for error messages
 export function describeYamlValue(value: unknown): string {
     if (value === null) {
         return 'null';

@@ -1,8 +1,6 @@
 import type { ToolType } from '../config';
 import { RawOptionValue } from './toolOptionsSchema';
 
-// 'go-force-package-suffix' is a deprecated alias of 'tool-options.go.force-package-suffix'.
-// aliasValue is undefined when the deprecated input is not set. Returns the given options with the alias applied.
 export function resolveGoForcePackageSuffix(
     tool: ToolType,
     given: ReadonlyMap<string, RawOptionValue>,

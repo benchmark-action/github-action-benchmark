@@ -21,8 +21,6 @@ function validateOptionValue(tool: ToolType, key: string, spec: OptionSpec, valu
     }
 }
 
-// Parses the 'tool-options' input and returns only the options given explicitly for the current tool,
-// keyed by their kebab-case name. Defaults are applied by buildToolOptions().
 export function parseToolOptions(input: string, tool: ToolType): Map<string, RawOptionValue> {
     const given = new Map<string, RawOptionValue>();
     if (!input.trim()) {

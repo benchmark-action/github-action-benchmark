@@ -16,8 +16,6 @@ function defineToolOptionsSchema<S extends ToolOptionsSchema>(schema: S): S {
     return schema;
 }
 
-// The single source of truth for the 'tool-options' input: tool name -> option name -> type and default.
-// Option names are kebab-case in the input and camelCase in Config.toolOptions.
 export const TOOL_OPTIONS_SCHEMA = defineToolOptionsSchema({
     go: {
         'force-package-suffix': { type: 'boolean', default: false },
@@ -35,5 +33,4 @@ export type ToolOptions = {
     [T in keyof Schema]: { [K in keyof Schema[T] as CamelCase<K & string>]: OptionValue<Schema[T][K]> };
 };
 
-// An option value as given in the input, keyed by its kebab-case name
 export type RawOptionValue = boolean | string;
