@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555416155,
+  "lastUpdate": 1798555434608,
   "entries": {
     "Rust Benchmark": [
       {
@@ -20147,6 +20147,66 @@ window.BENCHMARK_DATA = {
           {
             "name": "Fibonacci/Iterative/21",
             "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "moymoymox@gmail.com",
+            "name": "Motoyuki Kimura",
+            "username": "mox692"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ca7b1be96b34235866a2c9626e6d6b6279222aef",
+          "message": "chore: update `gh-pages-branch` description (#313)\n\nBased on other examples in the README, this doesn't seem to be a\nrequired field.",
+          "timestamp": "2026-12-29T15:41:51+01:00",
+          "tree_id": "c221da3fcdd2a22ebe7702e0e918a296c3371c0e",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/ca7b1be96b34235866a2c9626e6d6b6279222aef"
+        },
+        "date": 1798555430376,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "BenchFib10",
+            "value": 130,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "BenchFib20",
+            "value": 16207,
+            "range": "± 624",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/20",
+            "value": 16191,
+            "range": "± 52",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/20",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/21",
+            "value": 26206,
+            "range": "± 60",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/21",
+            "value": 2,
             "range": "± 0",
             "unit": "ns/iter"
           }
