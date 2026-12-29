@@ -3,6 +3,7 @@
 - Each file exports one function and is named after it, e.g. `parseToolOptions()` lives in `parseToolOptions.ts`.
 - Files belonging to one feature share a folder under `src/`, e.g. `src/toolOptions/`.
 - `src/config.ts`, `extract.ts`, `write.ts` stay wiring: new logic goes in its own file.
+- Top-down: entry point or main flow first, helpers below in the order they are called.
 - `test/` mirrors `src/`, e.g. `src/toolOptions/parseToolOptions.ts` → `test/toolOptions/parseToolOptions.spec.ts`.
 - No comments by default. Only a reason the code cannot show.
 - Never `as unknown as T`.
