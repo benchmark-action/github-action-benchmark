@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798553045094,
+  "lastUpdate": 1798553088949,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -1630,6 +1630,44 @@ window.BENCHMARK_DATA = {
             "name": "Fibonacci 20",
             "value": 3.62711,
             "range": "± 149.441",
+            "unit": "us",
+            "extra": "100 samples\n6 iterations"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ffb619ef3cc67b7f01fd607a991f1888c309def",
+          "message": "chore(deps): bump zod, markdown-it, brace-expansion, cross-spawn and js-yaml (#397)",
+          "timestamp": "2026-12-29T15:02:29+01:00",
+          "tree_id": "c0c351914e5e6dd1257d382c9484e062d028f517",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/8ffb619ef3cc67b7f01fd607a991f1888c309def"
+        },
+        "date": 1798553084866,
+        "tool": "catch2",
+        "benches": [
+          {
+            "name": "Fibonacci 10",
+            "value": 40.898,
+            "range": "± 0.859118",
+            "unit": "ns",
+            "extra": "100 samples\n461 iterations"
+          },
+          {
+            "name": "Fibonacci 20",
+            "value": 3.36021,
+            "range": "± 183.723",
             "unit": "us",
             "extra": "100 samples\n6 iterations"
           }
