@@ -3,6 +3,7 @@ import { buildToolOptions } from '../../src/toolOptions/buildToolOptions';
 
 const defaults = {
     go: { forcePackageSuffix: false },
+    benchmarkdotnet: { timeUnit: 'ns' },
 };
 
 describe('buildToolOptions()', () => {
@@ -29,5 +30,16 @@ describe('buildToolOptions()', () => {
 
     it('does not copy through an unknown key', () => {
         A.deepEqual(buildToolOptions('go', new Map([['unknown-key', true]])), defaults);
+    });
+
+    it('applies the benchmarkdotnet time unit', () => {
+        A.deepEqual(buildToolOptions('benchmarkdotnet', new Map([['time-unit', 'ms']])), {
+            ...defaults,
+            benchmarkdotnet: { timeUnit: 'ms' },
+        });
+    });
+
+    it('keeps the benchmarkdotnet time unit default for other tools', () => {
+        A.deepEqual(buildToolOptions('go', new Map([['time-unit', 'ms']])), defaults);
     });
 });
