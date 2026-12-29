@@ -398,6 +398,9 @@ describe('extractResult()', function () {
         it.each([
             { what: 'missing', datetime: undefined },
             { what: 'not a date', datetime: 'yesterday' },
+            { what: 'a bare number string', datetime: '1' },
+            { what: 'a date without a time', datetime: '2019-11-17' },
+            { what: 'a timestamp with trailing text', datetime: '2019-11-17T02:22:16.817862 UTC' },
             { what: 'an impossible calendar date', datetime: '2019-02-30T02:22:16Z' },
             { what: 'an impossible calendar date without a timezone', datetime: '2019-02-29T02:22:16.817862' },
             { what: 'an impossible calendar date with an offset', datetime: '2019-04-31T11:22:16+09:00' },

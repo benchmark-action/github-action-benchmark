@@ -476,28 +476,33 @@ function extractPytestResult(output: string): BenchmarkResult[] {
     }
 }
 
-// The output is not validated, so anything which is not a string falls back to the current time
+// The output is not validated, so anything which is not a full timestamp falls back to the current time.
+// Date.parse() alone accepts fragments like '1'
+const PYTEST_DATETIME = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}:\d{2}(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/i;
+
 function parsePytestDatetime(datetime: unknown): number | null {
-    if (typeof datetime !== 'string' || !datetime) {
+    if (typeof datetime !== 'string') {
+        return null;
+    }
+    const m = datetime.match(PYTEST_DATETIME);
+    if (m === null) {
+        return null;
+    }
+    // Date.parse() rolls impossible dates like '2019-02-30' over into the next month. The date part is checked as
+    // written, before any timezone offset is applied
+    const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const calendarDate = new Date(Date.UTC(year, month - 1, day));
+    if (
+        calendarDate.getUTCFullYear() !== year ||
+        calendarDate.getUTCMonth() !== month - 1 ||
+        calendarDate.getUTCDate() !== day
+    ) {
         return null;
     }
     // Older pytest-benchmark versions write the UTC time without a timezone designator. Without the designator
     // Date.parse() would read it as local time
-    const hasTimezone = /(Z|[+-]\d{2}:?\d{2})$/i.test(datetime);
-    const date = Date.parse(hasTimezone ? datetime : `${datetime}Z`);
-    return Number.isNaN(date) || !isPossibleCalendarDate(datetime) ? null : date;
-}
-
-// Date.parse() rolls impossible dates like '2019-02-30' over into the next month. The date part is checked as
-// written, before any timezone offset is applied
-function isPossibleCalendarDate(datetime: string): boolean {
-    const m = datetime.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (m === null) {
-        return true;
-    }
-    const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
-    const date = new Date(Date.UTC(year, month - 1, day));
-    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    const date = Date.parse(m[4] === undefined ? `${datetime}Z` : datetime);
+    return Number.isNaN(date) ? null : date;
 }
 
 function applyPytestCommitInfo(output: string, eventCommit: Commit, now: number): { commit: Commit; date: number } {
