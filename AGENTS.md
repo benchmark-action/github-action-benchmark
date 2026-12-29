@@ -7,4 +7,4 @@
 - No comments by default. Only a reason the code cannot show.
 - Never `as unknown as T`.
 - New dependencies, actions and tools: look up the current release, give an explicit version.
-- PR descriptions never mention the stack or sibling PRs.
+- PR descriptions never mention the stack, sibling PRs or test counts.
