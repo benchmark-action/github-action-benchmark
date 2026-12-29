@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798552980036,
+  "lastUpdate": 1798552986107,
   "entries": {
     "Rust Benchmark": [
       {
@@ -31891,6 +31891,60 @@ window.BENCHMARK_DATA = {
             "value": 4,
             "unit": "auxMetricUnits",
             "extra": "27258 times\n4 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ffb619ef3cc67b7f01fd607a991f1888c309def",
+          "message": "chore(deps): bump zod, markdown-it, brace-expansion, cross-spawn and js-yaml (#397)",
+          "timestamp": "2026-12-29T15:02:29+01:00",
+          "tree_id": "c0c351914e5e6dd1257d382c9484e062d028f517",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/8ffb619ef3cc67b7f01fd607a991f1888c309def"
+        },
+        "date": 1798552980543,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkFib10",
+            "value": 305.6,
+            "unit": "ns/op",
+            "extra": "3906076 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20",
+            "value": 37511,
+            "unit": "ns/op",
+            "extra": "32016 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric",
+            "value": 37283,
+            "unit": "ns/op\t         4.000 auxMetricUnits",
+            "extra": "32056 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric - ns/op",
+            "value": 37283,
+            "unit": "ns/op",
+            "extra": "32056 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFib20WithAuxMetric - auxMetricUnits",
+            "value": 4,
+            "unit": "auxMetricUnits",
+            "extra": "32056 times\n4 procs"
           }
         ]
       }
