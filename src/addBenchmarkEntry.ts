@@ -1,6 +1,7 @@
 import { Benchmark } from './extract';
 import * as core from '@actions/core';
 import { BenchmarkSuites } from './write';
+import { getEffectiveCommitId } from './benchmarkCommit/getEffectiveCommitId';
 import { normalizeBenchmark } from './normalizeBenchmark';
 
 export function addBenchmarkEntry(
@@ -20,7 +21,7 @@ export function addBenchmarkEntry(
         const suites = entries[benchName];
         // Get the last suite which has different commit ID for alert comment
         for (const e of [...suites].reverse()) {
-            if (e.commit.id !== benchEntry.commit.id) {
+            if (getEffectiveCommitId(e) !== getEffectiveCommitId(benchEntry)) {
                 prevBench = e;
                 break;
             }

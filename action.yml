@@ -33,6 +33,9 @@ inputs:
   ref:
     description: 'optional Ref to use when finding commit'
     required: false
+  benchmark-commit:
+    description: 'Id of the commit that was benchmarked (7 to 40 hexadecimal characters), if it is not the commit that triggered the workflow. It is stored with the result, shown in the chart and used to find the previous result. Comments are still left on the triggering commit'
+    required: false
   auto-push:
     description: 'Push GitHub Pages branch to remote automatically. This option requires github-token input'
     required: false
