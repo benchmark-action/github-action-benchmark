@@ -9,6 +9,7 @@ import { Config, ToolType } from './config';
 import { DEFAULT_INDEX_HTML } from './default_index_html';
 import { leavePRComment } from './comment/leavePRComment';
 import { leaveCommitComment } from './comment/leaveCommitComment';
+import { clearExistingPRAlertReview } from './comment/clearExistingPRAlertReview';
 import { addBenchmarkEntry } from './addBenchmarkEntry';
 
 export type BenchmarkSuites = { [name: string]: Benchmark[] };
@@ -280,6 +281,18 @@ async function handleAlert(benchName: string, curSuite: Benchmark, prevSuite: Be
     const alerts = findAlerts(curSuite, prevSuite, alertThreshold);
     if (alerts.length === 0) {
         core.debug('No performance alert found happily');
+        const pr = github.context.payload.pull_request;
+        if (commentOnAlert && githubToken && pr?.number) {
+            const repoMetadata = getCurrentRepoMetadata();
+            await clearExistingPRAlertReview(
+                repoMetadata.owner.login,
+                repoMetadata.name,
+                pr.number,
+                benchName,
+                curSuite.commit.id,
+                githubToken,
+            );
+        }
         return;
     }
 

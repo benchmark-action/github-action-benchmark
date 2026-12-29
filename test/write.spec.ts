@@ -60,6 +60,7 @@ interface RepositoryPayloadSubset {
     html_url: string;
 }
 
+const mockPulls = { listReviews: jest.fn(), updateReview: jest.fn(), createReview: jest.fn() };
 const gitHubContext = {
     repo: {
         repo: 'repo',
@@ -87,7 +88,9 @@ jest.mock('@actions/github', () => ({
         return gitHubContext;
     },
     getOctokit(token: string) {
-        return new FakedOctokit(token);
+        const client = new FakedOctokit(token);
+        Object.assign(client.rest, { pulls: mockPulls });
+        return client;
     },
 }));
 jest.mock('../src/git', () => ({
@@ -210,6 +213,36 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
                 // Ignore
             }
             gitHubContext.payload.repository = savedRepository;
+        });
+
+        it.each([true, false])('clears an earlier PR alert only if present (existing: %s)', async (existing) => {
+            const config = { ...defaultCfg, commentOnAlert: true, githubToken: 'token' };
+            const review = { id: 42, body: wrapBodyWithBenchmarkTags('Test benchmark Alert', 'Regression') };
+            mockPulls.listReviews.mockResolvedValue({ data: existing ? [review] : [] });
+            mockPulls.updateReview.mockClear();
+            Object.assign(gitHubContext.payload, { pull_request: { number: 7 } });
+            try {
+                const previous: Benchmark = {
+                    commit: commit('prev'),
+                    date: lastUpdate,
+                    tool: 'cargo',
+                    benches: [bench('fib', 100)],
+                };
+                await fs.writeFile(
+                    dataJson,
+                    JSON.stringify({ lastUpdate, repoUrl, entries: { [config.name]: [previous] } }),
+                );
+                await writeBenchmark({ ...previous, commit: commit('fixed') }, config);
+            } finally {
+                Reflect.deleteProperty(gitHubContext.payload, 'pull_request');
+            }
+            expect(mockPulls.createReview).not.toHaveBeenCalled();
+            expect(mockPulls.updateReview).toHaveBeenCalledTimes(existing ? 1 : 0);
+            if (existing) {
+                expect(mockPulls.updateReview).toHaveBeenCalledWith(
+                    expect.objectContaining({ review_id: 42, body: expect.stringContaining('fixed') }),
+                );
+            }
         });
 
         const md2html = markdownit();
