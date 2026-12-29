@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798553854825,
+  "lastUpdate": 1798553891727,
   "entries": {
     "Rust Benchmark": [
       {
@@ -19950,6 +19950,66 @@ window.BENCHMARK_DATA = {
             "name": "Fibonacci/Recursive/21",
             "value": 26216,
             "range": "± 103",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/21",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d1a33ab636bc83327385b54237d23a68297beead",
+          "message": "feat(config): add tool-options.pytest.use-commit-info (#393)\n\n### Description\n\n**What changes for users**\n\nNew opt-in option `use-commit-info` for the `pytest` tool, off by\ndefault. pytest-benchmark writes the id of the current commit and the\ntime the benchmarks ran to its JSON output. With the option on, the\naction stores:\n\n- `commit_info.id` as the benchmarked commit, so no extra step is needed\nto read it and pass it to `benchmark-commit`\n- `datetime` as the `date` of the result, instead of the time the action\nran\n\n```yaml\n- uses: benchmark-action/github-action-benchmark@v1\n  with:\n    tool: 'pytest'\n    output-file-path: output.json\n    tool-options: |\n      pytest:\n        use-commit-info: true\n```\n\n**Which commit is used**\n\n1. The `benchmark-commit` input, when it is set.\n2. `commit_info.id` from the pytest output, when the option is on and\nthe id is a full commit id of 40 hexadecimal characters.\n3. Otherwise no benchmarked commit is stored, as today.\n\n**Which date is used**\n\n1. `datetime` from the pytest output, when the option is on and the\nvalue is a full, valid timestamp. This also applies when\n`benchmark-commit` is set.\n2. Otherwise the time the action runs, as today.\n\nA `datetime` without a timezone is read as UTC, because older\npytest-benchmark versions write UTC without saying so.\n\n**What stays on the triggering commit**\n\nCommit comments, the job summary, chart links, and the message, time and\ncommitter in the chart tooltip. Only the id is read from `commit_info`,\nnot its commit times.\n\n**Trade-offs and risks**\n\n- **Do not enable it when the benchmarks run in a different repository\nor submodule from the code being tested.** `commit_info` then describes\nthe repository of the benchmarks, so every result gets the same commit\nuntil that repository changes. Results with the same commit are not\ncompared with each other, so comparisons and alerts silently stop. The\nREADME warns about this, and it is why the option is off by default.\n- An id that cannot be used, such as `unversioned`, `unknown` or a short\nid, is ignored without an error or a log message. An invalid\n`benchmark-commit` input still fails the run: that value was given on\npurpose, while pytest-benchmark writes these placeholders itself when it\nfinds no repository.\n- A missing or invalid `datetime` also falls back without an error or a\nlog message.\n- Results stay in the order in which they are stored. Storing an older\npytest output later gives it an earlier `date` than the result before\nit, but does not move it in the chart or change which result it is\ncompared with.\n\nCloses #227\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?claim=Prove+that+a+short+or+placeholder+commit+id+is+ignored&expires=1801138345&installation_model_id=459970&pr_number=393&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F393&variant=claim&signature=6361093010697e53188e91ff6d6fb26548e26f600c11048199d6dfd00d38d8ed\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://backend.blacksmith.sh/api/proof-footer-claim/WyJQcm92ZSB0aGF0IGEgc2hvcnQgb3IgcGxhY2Vob2xkZXIgY29tbWl0IGlkIGlzIGlnbm9yZWQiLCJhIHNob3J0IG9yIHBsYWNlaG9sZGVyIGNvbW1pdCBpZCJd.0a4c883b5298ef6329d37f39932c7313/dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://backend.blacksmith.sh/api/proof-footer-claim/WyJQcm92ZSB0aGF0IGEgc2hvcnQgb3IgcGxhY2Vob2xkZXIgY29tbWl0IGlkIGlzIGlnbm9yZWQiLCJhIHNob3J0IG9yIHBsYWNlaG9sZGVyIGNvbW1pdCBpZCJd.0a4c883b5298ef6329d37f39932c7313/light.svg\"><img\nalt=\"Prove that a short or placeholder commit id is ignored\"\nsrc=\"https://backend.blacksmith.sh/api/proof-footer-claim/WyJQcm92ZSB0aGF0IGEgc2hvcnQgb3IgcGxhY2Vob2xkZXIgY29tbWl0IGlkIGlzIGlnbm9yZWQiLCJhIHNob3J0IG9yIHBsYWNlaG9sZGVyIGNvbW1pdCBpZCJd.0a4c883b5298ef6329d37f39932c7313/dark.svg\"\nwidth=\"380\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/393?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-29T15:16:05+01:00",
+          "tree_id": "0d62db2ebaeef520ec418c0b5d653eff85b1bba8",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/d1a33ab636bc83327385b54237d23a68297beead"
+        },
+        "date": 1798553887577,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "BenchFib10",
+            "value": 123,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "BenchFib20",
+            "value": 16008,
+            "range": "± 40",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/20",
+            "value": 16025,
+            "range": "± 38",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Iterative/20",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "Fibonacci/Recursive/21",
+            "value": 25925,
+            "range": "± 30",
             "unit": "ns/iter"
           },
           {
