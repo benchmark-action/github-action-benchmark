@@ -372,27 +372,63 @@ describe('configFromJobInput()', function () {
         A.equal(config.benchmarkDataDirPath, path.join(absCwd, 'outdir'));
     });
 
-    describe('go-force-package-suffix', () => {
-        it('parses go-force-package-suffix as true', async () => {
-            mockInputs({ ...defaultInputs, 'go-force-package-suffix': 'true' });
+    // Parsing and validation are tested in parseToolOptions.spec.ts and resolveGoForcePackageSuffix.spec.ts
+    describe('tool-options', () => {
+        const goInputs = { ...defaultInputs, tool: 'go' };
+
+        it('defaults every tool option when tool-options is not set', async () => {
+            mockInputs({ ...goInputs });
             const config = await configFromJobInput();
-            A.equal(config.goForcePackageSuffix, true);
+            A.deepEqual(config.toolOptions, { go: { forcePackageSuffix: false } });
         });
 
-        it('parses go-force-package-suffix as false', async () => {
-            mockInputs({ ...defaultInputs, 'go-force-package-suffix': 'false' });
+        it('parses the options nested under the current tool', async () => {
+            mockInputs({ ...goInputs, 'tool-options': 'go:\n  force-package-suffix: true\n' });
             const config = await configFromJobInput();
-            A.equal(config.goForcePackageSuffix, false);
+            A.equal(config.toolOptions.go.forcePackageSuffix, true);
         });
 
-        it('defaults go-force-package-suffix to false when not set', async () => {
-            mockInputs({ ...defaultInputs });
+        it('throws on invalid tool-options', async () => {
+            mockInputs({ ...defaultInputs, tool: 'pytest', 'tool-options': 'go:\n  force-package-suffix: true\n' });
+            await A.rejects(configFromJobInput, /'tool-options\.go' given but tool is pytest/);
+        });
+    });
+
+    describe('go-force-package-suffix (deprecated alias of tool-options.go.force-package-suffix)', () => {
+        const goInputs = { ...defaultInputs, tool: 'go' };
+
+        it('sets the option to true', async () => {
+            mockInputs({ ...goInputs, 'go-force-package-suffix': 'true' });
             const config = await configFromJobInput();
-            A.equal(config.goForcePackageSuffix, false);
+            A.equal(config.toolOptions.go.forcePackageSuffix, true);
         });
 
-        it('throws on invalid go-force-package-suffix value', async () => {
-            mockInputs({ ...defaultInputs, 'go-force-package-suffix': 'invalid' });
+        it('defaults the option to false when not set', async () => {
+            mockInputs({ ...goInputs });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, false);
+        });
+
+        it('throws when it disagrees with tool-options', async () => {
+            mockInputs({
+                ...goInputs,
+                'go-force-package-suffix': 'true',
+                'tool-options': 'go:\n  force-package-suffix: false\n',
+            });
+            await A.rejects(
+                configFromJobInput,
+                /'go-force-package-suffix' input \(true\) and 'tool-options\.go\.force-package-suffix' \(false\) disagree/,
+            );
+        });
+
+        it('is ignored for other tools, as before', async () => {
+            mockInputs({ ...defaultInputs, tool: 'cargo', 'go-force-package-suffix': 'true' });
+            const config = await configFromJobInput();
+            A.equal(config.toolOptions.go.forcePackageSuffix, false);
+        });
+
+        it('throws on invalid value', async () => {
+            mockInputs({ ...goInputs, 'go-force-package-suffix': 'invalid' });
             await A.rejects(
                 configFromJobInput,
                 /'go-force-package-suffix' input must be boolean value 'true' or 'false' but got 'invalid'/,

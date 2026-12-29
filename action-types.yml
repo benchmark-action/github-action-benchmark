@@ -55,5 +55,7 @@ inputs:
     type: string
   max-items-in-chart:
     type: integer
+  tool-options:
+    type: string
   go-force-package-suffix:
     type: boolean

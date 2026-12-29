@@ -2,6 +2,10 @@ import * as core from '@actions/core';
 import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { buildToolOptions } from './toolOptions/buildToolOptions';
+import { parseToolOptions } from './toolOptions/parseToolOptions';
+import { resolveGoForcePackageSuffix } from './toolOptions/resolveGoForcePackageSuffix';
+import { ToolOptions } from './toolOptions/toolOptionsSchema';
 
 export type ToolType = typeof VALID_TOOLS[number];
 export interface Config {
@@ -25,7 +29,7 @@ export interface Config {
     externalDataJsonPath: string | undefined;
     maxItemsInChart: number | null;
     ref: string | undefined;
-    goForcePackageSuffix: boolean;
+    toolOptions: ToolOptions;
 }
 
 export const VALID_TOOLS = [
@@ -241,9 +245,16 @@ export async function configFromJobInput(): Promise<Config> {
     let externalDataJsonPath: undefined | string = core.getInput('external-data-json-path');
     const maxItemsInChart = getUintInput('max-items-in-chart');
     let failThreshold = getPercentageInput('fail-threshold');
-    const goForcePackageSuffix = getBoolInput('go-force-package-suffix');
 
     validateToolType(tool);
+    const givenToolOptions = parseToolOptions(core.getInput('tool-options') ?? '', tool);
+    const goForcePackageSuffix = core.getInput('go-force-package-suffix')
+        ? getBoolInput('go-force-package-suffix')
+        : undefined;
+    const toolOptions = buildToolOptions(
+        tool,
+        resolveGoForcePackageSuffix(tool, givenToolOptions, goForcePackageSuffix),
+    );
     outputFilePath = await validateOutputFilePath(outputFilePath);
     validateGhPagesBranch(ghPagesBranch);
     benchmarkDataDirPath = validateBenchmarkDataDirPath(benchmarkDataDirPath);
@@ -289,6 +300,6 @@ export async function configFromJobInput(): Promise<Config> {
         maxItemsInChart,
         failThreshold,
         ref,
-        goForcePackageSuffix,
+        toolOptions,
     };
 }
