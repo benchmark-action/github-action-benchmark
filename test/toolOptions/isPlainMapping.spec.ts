@@ -1,5 +1,5 @@
 import { strict as A } from 'assert';
-import { isPlainMapping } from '../src/toolOptions/isPlainMapping';
+import { isPlainMapping } from '../../src/toolOptions/isPlainMapping';
 
 describe('isPlainMapping()', () => {
     it('accepts plain objects', () => {

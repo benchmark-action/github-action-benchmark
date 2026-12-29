@@ -1,7 +1,7 @@
 import { strict as A } from 'assert';
-import { ToolType } from '../src/config';
-import { buildToolOptions } from '../src/toolOptions/buildToolOptions';
-import { parseToolOptions } from '../src/toolOptions/parseToolOptions';
+import { ToolType } from '../../src/config';
+import { buildToolOptions } from '../../src/toolOptions/buildToolOptions';
+import { parseToolOptions } from '../../src/toolOptions/parseToolOptions';
 
 function toolOptionsFrom(input: string, tool: ToolType) {
     return buildToolOptions(tool, parseToolOptions(input, tool));

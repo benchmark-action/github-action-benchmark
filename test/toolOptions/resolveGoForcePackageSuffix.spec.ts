@@ -1,5 +1,5 @@
 import { strict as A } from 'assert';
-import { resolveGoForcePackageSuffix } from '../src/toolOptions/resolveGoForcePackageSuffix';
+import { resolveGoForcePackageSuffix } from '../../src/toolOptions/resolveGoForcePackageSuffix';
 
 describe('resolveGoForcePackageSuffix()', () => {
     it('sets the option to true', () => {

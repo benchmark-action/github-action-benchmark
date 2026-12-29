@@ -1,6 +1,6 @@
 import { strict as A } from 'assert';
 import * as YAML from 'yaml';
-import { describeYamlValue } from '../src/toolOptions/describeYamlValue';
+import { describeYamlValue } from '../../src/toolOptions/describeYamlValue';
 
 describe('describeYamlValue()', () => {
     it.each([
