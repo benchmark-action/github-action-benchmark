@@ -48,3 +48,41 @@ jobs:
           fail-on-alert: true
           alert-comment-cc-users: '@ktrz'
           gh-repository: 'github.com/benchmark-action/github-action-benchmark-results'
+
+  benchmark-blacksmith:
+    name: Run Go benchmark example (Blacksmith)
+    needs: benchmark
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "stable"
+      - name: Run benchmark
+        run: cd examples/go && go test -bench 'BenchmarkFib' | tee output.txt
+
+      - name: Store benchmark result
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Go Benchmark (Blacksmith)
+          tool: 'go'
+          output-file-path: examples/go/output.txt
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: true
+          benchmark-data-dir-path: dev/bench/blacksmith
+          comment-on-alert: false
+          fail-on-alert: false
+
+      - name: Store benchmark result - separate results repo
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Go Benchmark (Blacksmith)
+          tool: 'go'
+          output-file-path: examples/go/output.txt
+          github-token: ${{ secrets.BENCHMARK_ACTION_BOT_TOKEN }}
+          auto-push: true
+          gh-repository: 'github.com/benchmark-action/github-action-benchmark-results'
+          benchmark-data-dir-path: dev/bench/blacksmith
+          comment-on-alert: false
+          fail-on-alert: false

@@ -53,3 +53,44 @@ jobs:
           fail-on-alert: true
           alert-comment-cc-users: '@ktrz'
           gh-repository: 'github.com/benchmark-action/github-action-benchmark-results'
+
+  benchmark-blacksmith:
+    name: Run pytest-benchmark benchmark example (Blacksmith)
+    needs: benchmark
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+      - name: Run benchmark
+        run: |
+          cd examples/pytest
+          pip install -r requirements.txt
+          pytest bench.py --benchmark-json output.json
+
+      - name: Store benchmark result
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Python Benchmark with pytest-benchmark (Blacksmith)
+          tool: 'pytest'
+          output-file-path: examples/pytest/output.json
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: true
+          benchmark-data-dir-path: dev/bench/blacksmith
+          comment-on-alert: false
+          fail-on-alert: false
+
+      - name: Store benchmark result - separate results repo
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Python Benchmark with pytest-benchmark (Blacksmith)
+          tool: 'pytest'
+          output-file-path: examples/pytest/output.json
+          github-token: ${{ secrets.BENCHMARK_ACTION_BOT_TOKEN }}
+          auto-push: true
+          gh-repository: 'github.com/benchmark-action/github-action-benchmark-results'
+          benchmark-data-dir-path: dev/bench/blacksmith
+          comment-on-alert: false
+          fail-on-alert: false

@@ -75,3 +75,57 @@ jobs:
           fail-on-alert: true
           alert-comment-cc-users: '@ktrz,@findmyway'
           gh-repository: 'github.com/benchmark-action/github-action-benchmark-results'
+
+  benchmark-blacksmith:
+    name: Run julia benchmark example (Blacksmith)
+    needs: benchmark
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1'
+          arch: x64
+      - uses: actions/cache@v6
+        env:
+          cache-name: cache-artifacts
+        with:
+          path: ~/.julia/artifacts
+          key: blacksmith-${{ runner.os }}-test-${{ env.cache-name }}-${{ hashFiles('**/Project.toml') }}
+          restore-keys: |
+            blacksmith-${{ runner.os }}-test-${{ env.cache-name }}-
+            blacksmith-${{ runner.os }}-test-
+            blacksmith-${{ runner.os }}-
+      - name: Run benchmark
+        run: |
+          cd examples/julia
+          julia --project --color=yes -e '
+            using Pkg;
+            Pkg.instantiate();
+            include("fib.jl")'
+
+      - name: Store benchmark result
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Julia benchmark result (Blacksmith)
+          tool: 'julia'
+          output-file-path: examples/julia/output.json
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: true
+          benchmark-data-dir-path: dev/bench/blacksmith
+          comment-on-alert: false
+          fail-on-alert: false
+
+      - name: Store benchmark result - separate results repo
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Julia benchmark result (Blacksmith)
+          tool: 'julia'
+          output-file-path: examples/julia/output.json
+          github-token: ${{ secrets.BENCHMARK_ACTION_BOT_TOKEN }}
+          auto-push: true
+          gh-repository: 'github.com/benchmark-action/github-action-benchmark-results'
+          benchmark-data-dir-path: dev/bench/blacksmith
+          comment-on-alert: false
+          fail-on-alert: false
