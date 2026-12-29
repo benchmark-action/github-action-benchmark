@@ -34,12 +34,13 @@
   "dependencies": {
     "@actions/core": "^1.11.1",
     "@actions/exec": "^1.1.1",
-    "@actions/github": "^5.1.1",
+    "@actions/github": "^8.0.1",
     "@actions/io": "^1.1.2",
     "yaml": "^2.9.1",
     "zod": "^4.1.5"
   },
   "devDependencies": {
+    "@babel/plugin-transform-modules-commonjs": "^7.29.17",
     "@types/acorn": "^4.0.5",
     "@types/cheerio": "^0.22.16",
     "@types/deep-diff": "^1.0.0",
