@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798544167712,
+  "lastUpdate": 1798544173857,
   "entries": {
     "Rust Benchmark": [
       {
@@ -77499,6 +77499,44 @@ window.BENCHMARK_DATA = {
             "name": "Fibonacci 20",
             "value": 8.48157,
             "range": "± 265.204",
+            "unit": "us",
+            "extra": "100 samples\n3 iterations"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3c211668214f82960ca777accf1734fba8975990",
+          "message": "docs: add AGENTS.md with agent rules (#389)\n\nAdds AGENTS.md with the agent rules only; the previous CLAUDE.md content\nis dropped.\nCLAUDE.md now contains only `@AGENTS.md`.\nCONTRIBUTING.md: new logic goes in its own small file under `src/` (a\nfolder per feature), `config.ts`/`extract.ts` only wire it in.\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801133565&installation_model_id=459970&pr_number=389&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F389&variant=show_it_working&signature=ebbec372592714f67e3285347717004e8ec0ddf50dbbf348e88c64ff09fde69f\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-light.svg\"><img\nalt=\"Show it working\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark-3x.png\"\nwidth=\"140\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/389?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-29T12:34:48+01:00",
+          "tree_id": "fee3e1015eb991f027b9b14923428337e605d9d4",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/3c211668214f82960ca777accf1734fba8975990"
+        },
+        "date": 1798544166714,
+        "tool": "catch2",
+        "benches": [
+          {
+            "name": "Fibonacci 10",
+            "value": 99.3499,
+            "range": "± 4.23481",
+            "unit": "ns",
+            "extra": "100 samples\n235 iterations"
+          },
+          {
+            "name": "Fibonacci 20",
+            "value": 9.41653,
+            "range": "± 805.966",
             "unit": "us",
             "extra": "100 samples\n3 iterations"
           }
