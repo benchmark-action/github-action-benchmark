@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798552976853,
+  "lastUpdate": 1798552980036,
   "entries": {
     "Rust Benchmark": [
       {
@@ -61259,6 +61259,42 @@ window.BENCHMARK_DATA = {
             "value": 14704.124645296975,
             "unit": "ns/iter",
             "extra": "iterations: 47575\ncpu: 14703.778455070938 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ffb619ef3cc67b7f01fd607a991f1888c309def",
+          "message": "chore(deps): bump zod, markdown-it, brace-expansion, cross-spawn and js-yaml (#397)",
+          "timestamp": "2026-12-29T15:02:29+01:00",
+          "tree_id": "c0c351914e5e6dd1257d382c9484e062d028f517",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/8ffb619ef3cc67b7f01fd607a991f1888c309def"
+        },
+        "date": 1798552971729,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "fib_10",
+            "value": 124.87305386615039,
+            "unit": "ns/iter",
+            "extra": "iterations: 5559484\ncpu: 124.85645538326938 ns\nthreads: 1"
+          },
+          {
+            "name": "fib_20",
+            "value": 15509.490512922832,
+            "unit": "ns/iter",
+            "extra": "iterations: 45114\ncpu: 15508.0896617458 ns\nthreads: 1"
           }
         ]
       }
