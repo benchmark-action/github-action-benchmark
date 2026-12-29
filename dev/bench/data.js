@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555338330,
+  "lastUpdate": 1798555341102,
   "entries": {
     "Rust Benchmark": [
       {
@@ -43809,6 +43809,44 @@ window.BENCHMARK_DATA = {
             "range": "±1.06%",
             "unit": "ops/sec",
             "extra": "96 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "moymoymox@gmail.com",
+            "name": "Motoyuki Kimura",
+            "username": "mox692"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ca7b1be96b34235866a2c9626e6d6b6279222aef",
+          "message": "chore: update `gh-pages-branch` description (#313)\n\nBased on other examples in the README, this doesn't seem to be a\nrequired field.",
+          "timestamp": "2026-12-29T15:41:51+01:00",
+          "tree_id": "c221da3fcdd2a22ebe7702e0e918a296c3371c0e",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/ca7b1be96b34235866a2c9626e6d6b6279222aef"
+        },
+        "date": 1798555337774,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "fib(10)",
+            "value": 3058808,
+            "range": "±0.29%",
+            "unit": "ops/sec",
+            "extra": "99 samples"
+          },
+          {
+            "name": "fib(20)",
+            "value": 24797,
+            "range": "±1.43%",
+            "unit": "ops/sec",
+            "extra": "99 samples"
           }
         ]
       }
