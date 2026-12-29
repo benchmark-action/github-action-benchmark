@@ -2,6 +2,7 @@
 import { promises as fs } from 'fs';
 import * as github from '@actions/github';
 import { Config, ToolType } from './config';
+import { getPytestCommitId } from './pytest/getPytestCommitId';
 import { z } from 'zod';
 import { getErrorMessage } from './getErrorMessage';
 
@@ -732,7 +733,8 @@ function extractLuauBenchmarkResult(output: string): BenchmarkResult[] {
 
 export async function extractResult(config: Config): Promise<Benchmark> {
     const output = await fs.readFile(config.outputFilePath, 'utf8');
-    const { tool, githubToken, ref, benchmarkCommit } = config;
+    const { tool, githubToken, ref } = config;
+    let { benchmarkCommit } = config;
     let benches: BenchmarkResult[];
 
     switch (tool) {
@@ -747,6 +749,7 @@ export async function extractResult(config: Config): Promise<Benchmark> {
             break;
         case 'pytest':
             benches = extractPytestResult(output);
+            benchmarkCommit ??= getPytestCommitId(output, config.toolOptions.pytest);
             break;
         case 'googlecpp':
             benches = extractGoogleCppResult(output);

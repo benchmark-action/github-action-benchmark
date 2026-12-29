@@ -463,6 +463,9 @@ For example, pytest-benchmark writes the id of the benchmarked commit to its out
     benchmark-commit: ${{ steps.benchmarked.outputs.commit }}
 ```
 
+For pytest-benchmark, the [`use-commit-info`](#pytest-use-commit-info) tool option reads the id without
+the extra step. This input wins when both are set.
+
 An `index.html` that already exists on your GitHub Pages branch is not updated by this action. To show the
 benchmarked commit in the chart, delete the file so that the next run creates it again, or change your
 customized version.
@@ -586,9 +589,10 @@ Only the block named after the current `tool` is allowed. The action fails when 
 is given, when an option is not known for the tool, or when a value has the wrong type. Option names are
 kebab-case. When this input is not set, every option has its default value.
 
-| Tool | Option                 | Type    | Default | Description |
-|------|------------------------|---------|---------|-------------|
-| `go` | `force-package-suffix` | Boolean | `false` | See below. |
+| Tool     | Option                 | Type    | Default | Description |
+|----------|------------------------|---------|---------|-------------|
+| `go`     | `force-package-suffix` | Boolean | `false` | See below. |
+| `pytest` | `use-commit-info`      | Boolean | `false` | See below. |
 
 ##### `go`: `force-package-suffix`
 
@@ -600,6 +604,37 @@ to avoid duplication.
 If set to `true`, the package suffix is always added regardless of whether the benchmark name already
 contains a package reference. This can be useful when you want consistent naming or when the automatic
 detection doesn't match your naming conventions.
+
+##### `pytest`: `use-commit-info`
+
+pytest-benchmark writes the id of the current commit to its JSON output as `commit_info.id`. If set to
+`true`, this action stores that id as the benchmarked commit, as if it were given in the
+[`benchmark-commit`](#benchmark-commit-optional) input:
+
+```yaml
+- uses: benchmark-action/github-action-benchmark@v1
+  with:
+    tool: 'pytest'
+    output-file-path: output.json
+    tool-options: |
+      pytest:
+        use-commit-info: true
+```
+
+The benchmarked commit is the first of these which is available:
+
+1. the `benchmark-commit` input
+2. `commit_info.id`, when this option is `true` and the id is a full commit id of 40 hexadecimal characters.
+   Anything else, such as `unversioned` or `unknown`, is ignored
+3. none, so the commit that triggered the workflow is used
+
+Only the id is read. The date and time in `commit_info` are not used.
+
+> [!WARNING]
+> Do not enable this option when the benchmarks run in a different repository or submodule from the code
+> being tested. `commit_info` then describes the repository of the benchmarks, so every result gets the
+> commit of that repository. Results with the same commit are not compared with each other, so comparisons
+> and alerts silently stop. Use the `benchmark-commit` input instead.
 
 #### `go-force-package-suffix` (Optional, deprecated)
 
