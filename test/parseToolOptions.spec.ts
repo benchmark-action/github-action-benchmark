@@ -137,6 +137,12 @@ describe('parseToolOptions()', () => {
             expected: /must be true or false but got string "yes"/,
         },
         {
+            what: 'a YAML 1.1 style boolean under a %YAML 1.1 directive',
+            tool: 'go',
+            input: '%YAML 1.1\n---\ngo:\n  force-package-suffix: yes\n',
+            expected: /must be true or false but got string "yes"/,
+        },
+        {
             what: 'a duplicate key',
             tool: 'go',
             input: 'go:\n  force-package-suffix: true\n  force-package-suffix: false\n',

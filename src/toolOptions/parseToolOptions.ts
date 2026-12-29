@@ -31,7 +31,8 @@ export function parseToolOptions(input: string, tool: ToolType): Map<string, Raw
 
     let parsed: unknown;
     try {
-        parsed = YAML.parse(input);
+        // Pin the core schema so a '%YAML 1.1' directive cannot turn yes/no/on/off into booleans
+        parsed = YAML.parse(input, { schema: 'core' });
     } catch (err) {
         throw new Error(`'tool-options' input is not valid YAML: ${err instanceof Error ? err.message : err}`);
     }
