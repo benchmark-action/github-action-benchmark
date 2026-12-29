@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1, user-scalable=yes" />
+    <link rel="stylesheet" href="compare.css" />
+    <title>Benchmarks: GitHub and Blacksmith runners</title>
+  </head>
+
+  <body>
+    <header id="header"></header>
+    <nav>
+      <a data-tab="github">GitHub</a>
+      <a data-tab="blacksmith">Blacksmith</a>
+      <a data-tab="compare">Compare</a>
+      <label>Suite: <select id="suite"><option value="">All</option></select></label>
+    </nav>
+    <main id="main"></main>
+    <footer>Powered by <a rel="noopener" href="https://github.com/marketplace/actions/continuous-benchmark">github-action-benchmark</a></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.2/dist/Chart.min.js"></script>
+    <script src="compare.js"></script>
+  </body>
+</html>
