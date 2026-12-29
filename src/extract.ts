@@ -484,7 +484,19 @@ function parsePytestDatetime(datetime: string | undefined): number | null {
     // Date.parse() would read it as local time
     const hasTimezone = /(Z|[+-]\d{2}:?\d{2})$/i.test(datetime);
     const date = Date.parse(hasTimezone ? datetime : `${datetime}Z`);
-    return Number.isNaN(date) ? null : date;
+    return Number.isNaN(date) || !isPossibleCalendarDate(datetime) ? null : date;
+}
+
+// Date.parse() rolls impossible dates like '2019-02-30' over into the next month. The date part is checked as
+// written, before any timezone offset is applied
+function isPossibleCalendarDate(datetime: string): boolean {
+    const m = datetime.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m === null) {
+        return true;
+    }
+    const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
 // Uses the commit and the time recorded by pytest-benchmark in its JSON output instead of the commit which

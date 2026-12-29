@@ -398,6 +398,9 @@ describe('extractResult()', function () {
         it.each([
             { what: 'missing', datetime: undefined },
             { what: 'not a date', datetime: 'yesterday' },
+            { what: 'an impossible calendar date', datetime: '2019-02-30T02:22:16Z' },
+            { what: 'an impossible calendar date without a timezone', datetime: '2019-02-29T02:22:16.817862' },
+            { what: 'an impossible calendar date with an offset', datetime: '2019-04-31T11:22:16+09:00' },
         ])('falls back to the current time when datetime is $what', async function ({ datetime }) {
             const file = await writeModifiedOutput((json) => {
                 if (datetime === undefined) {
@@ -411,6 +414,14 @@ describe('extractResult()', function () {
 
             expect(bench.commit.id).toEqual(benchmarkedCommitId);
             expect(bench.date).toEqual(now);
+        });
+
+        it('accepts a leap day', async function () {
+            const file = await writeModifiedOutput((json) => (json.datetime = '2020-02-29T02:22:16.817862'));
+            const config = pytestConfig(true, file);
+            const bench = await extractResult(config);
+
+            expect(bench.date).toEqual(Date.UTC(2020, 1, 29, 2, 22, 16, 817));
         });
 
         it('respects a timezone designator in datetime', async function () {
