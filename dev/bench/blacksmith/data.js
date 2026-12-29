@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798549501621,
+  "lastUpdate": 1798549511603,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -590,6 +590,42 @@ window.BENCHMARK_DATA = {
             "value": 29.049814390284673,
             "unit": "ns",
             "range": "± 0.2903697160548708"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "08bae515c70f59db6213a534f030c63964540d6b",
+          "message": "feat(config): add benchmark-commit input (#391)\n\n### Description\n\n**What changes for users**\n\n- New optional input `benchmark-commit`: the id of the commit that was\nbenchmarked, for when that is not the commit that triggered the\nworkflow. It works with every tool. Without it, nothing changes.\n- The id is stored in the benchmark data as `benchmarkCommit: { id }`,\nnext to `commit`.\n- The chart shows this id on the x-axis and as the tooltip title.\n- The previous result to compare with is the last one with a different\nbenchmarked commit. Results without `benchmarkCommit`, including all\nexisting data, use `commit`.\n- A value that is not 7 to 40 hexadecimal characters fails the run with\na clear error.\n\n```yaml\n- name: Read the benchmarked commit\n  id: benchmarked\n  run: echo \"commit=$(jq -r .commit_info.id output.json)\" >> \"$GITHUB_OUTPUT\"\n- name: Store benchmark result\n  uses: benchmark-action/github-action-benchmark@v1\n  with:\n    tool: 'pytest'\n    output-file-path: output.json\n    benchmark-commit: ${{ steps.benchmarked.outputs.commit }}\n```\n\n**Why**\n\nIn #227 the benchmarks run in a closed repository, which pushes\n`output.json` to a public one where this action runs. The action stored\nthe commit that added the file. `ref` cannot fix that: a push event\nignores it, and on `workflow_dispatch` it is looked up in the public\nrepository, where the benchmarked commit does not exist.\n\n**Decisions and trade-offs**\n\n- `commit` keeps its meaning, the triggering commit. Commit comments and\nchart links need a commit that exists in this repository.\n- An explicit input instead of reading the id from the pytest output: it\nworks for every tool, and stored ids do not change for existing pytest\nusers.\n- Comments and the job summary are unchanged, so their tables still show\nthe triggering commits. Two benchmarked commits stored from the same\ntriggering commit therefore show the same id in both columns.\n- The chart tooltip still shows the message, time and committer of the\ntriggering commit, because only the id of the benchmarked commit is\nknown.\n- Ids are compared exactly, apart from upper and lower case. A short and\na full id of the same commit count as different commits; the README says\nto always use the same length.\n\n**Worth checking**\n\n- The action never overwrites an existing `index.html`, so current users\nsee the new chart label only after deleting that file or changing their\nown version. The README explains this.\n- The condition in `addBenchmarkEntry.ts`, which decides which result\nalerts and comments compare with.\n\nPart of #227\nRelated: #93\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801136488&installation_model_id=459970&pr_number=391&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F391&variant=show_it_working&signature=c73ca99637883be93c341a3a89c518ac1fa718fbbf199e56d77f4d82323706ff\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-light.svg\"><img\nalt=\"Show it working\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark-3x.png\"\nwidth=\"140\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/391?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-29T14:01:59+01:00",
+          "tree_id": "e2538bd4899a030d5b9159629d4d10a8af4f9f58",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/08bae515c70f59db6213a534f030c63964540d6b"
+        },
+        "date": 1798549507582,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Sample.Benchmarks.Fib10",
+            "value": 13.356631178941045,
+            "unit": "ns",
+            "range": "± 0.2507260853125763"
+          },
+          {
+            "name": "Sample.Benchmarks.Fib20",
+            "value": 25.560713042472972,
+            "unit": "ns",
+            "range": "± 1.153996935683065"
           }
         ]
       }
