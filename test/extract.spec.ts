@@ -401,6 +401,9 @@ describe('extractResult()', function () {
             { what: 'an impossible calendar date', datetime: '2019-02-30T02:22:16Z' },
             { what: 'an impossible calendar date without a timezone', datetime: '2019-02-29T02:22:16.817862' },
             { what: 'an impossible calendar date with an offset', datetime: '2019-04-31T11:22:16+09:00' },
+            { what: 'a number', datetime: 2019 },
+            { what: 'an array', datetime: ['2019-11-17T02:22:16.817862'] },
+            { what: 'an object', datetime: { date: '2019-11-17' } },
         ])('falls back to the current time when datetime is $what', async function ({ datetime }) {
             const file = await writeModifiedOutput((json) => {
                 if (datetime === undefined) {

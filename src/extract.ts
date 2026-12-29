@@ -476,8 +476,9 @@ function extractPytestResult(output: string): BenchmarkResult[] {
     }
 }
 
-function parsePytestDatetime(datetime: string | undefined): number | null {
-    if (!datetime) {
+// The output is not validated, so anything which is not a string falls back to the current time
+function parsePytestDatetime(datetime: unknown): number | null {
+    if (typeof datetime !== 'string' || !datetime) {
         return null;
     }
     // Older pytest-benchmark versions write the UTC time without a timezone designator. Without the designator
