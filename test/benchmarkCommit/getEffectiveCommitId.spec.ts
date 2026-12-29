@@ -11,4 +11,9 @@ describe('getEffectiveCommitId()', () => {
     it('falls back to the triggering commit for data without a benchmarked commit', () => {
         A.equal(getEffectiveCommitId({ commit }), 'aaaaaaa');
     });
+
+    it('lowercases both ids, so that stored ids match in any case', () => {
+        A.equal(getEffectiveCommitId({ commit, benchmarkCommit: { id: 'BBBBBBB' } }), 'bbbbbbb');
+        A.equal(getEffectiveCommitId({ commit: { ...commit, id: 'AAAAAAA' } }), 'aaaaaaa');
+    });
 });
