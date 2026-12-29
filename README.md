@@ -591,6 +591,7 @@ with
 ```
 
 If both are set to different values, the action fails.
+An empty value is treated the same as unset.
 
 
 ### Action outputs
