@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798553088949,
+  "lastUpdate": 1798553093052,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -1330,6 +1330,36 @@ window.BENCHMARK_DATA = {
           {
             "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
             "value": 4941938829.2725525,
+            "unit": "ops/s",
+            "extra": "iterations: 3\nforks: 1\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ffb619ef3cc67b7f01fd607a991f1888c309def",
+          "message": "chore(deps): bump zod, markdown-it, brace-expansion, cross-spawn and js-yaml (#397)",
+          "timestamp": "2026-12-29T15:02:29+01:00",
+          "tree_id": "c0c351914e5e6dd1257d382c9484e062d028f517",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/8ffb619ef3cc67b7f01fd607a991f1888c309def"
+        },
+        "date": 1798553088639,
+        "tool": "jmh",
+        "benches": [
+          {
+            "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
+            "value": 4549399812.168131,
             "unit": "ops/s",
             "extra": "iterations: 3\nforks: 1\nthreads: 1"
           }
