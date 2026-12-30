@@ -39,6 +39,11 @@ const dummyGitHubContext = {
     ref: 'abcd1234',
 };
 
+const mockGetPullRequestCommitTimestamp = jest.fn();
+jest.mock('../src/commit/getPullRequestCommitTimestamp', () => ({
+    getPullRequestCommitTimestamp: (...args: unknown[]) => mockGetPullRequestCommitTimestamp(...args),
+}));
+
 jest.mock('@actions/github', () => ({
     get context() {
         return dummyGitHubContext;
@@ -262,39 +267,69 @@ describe('extractResult()', function () {
         });
     });
 
-    it('collects the commit information from pull_request payload as fallback', async function () {
-        dummyGitHubContext.payload = {
-            pull_request: {
-                title: 'this is title',
-                html_url: 'https://github.com/dummy/repo/pull/1',
-                head: {
-                    sha: 'abcdef0123456789',
-                    user: {
-                        login: 'user',
-                    },
-                    repo: {
-                        updated_at: 'repo updated at timestamp',
+    describe('with a pull_request payload', function () {
+        beforeEach(function () {
+            mockGetPullRequestCommitTimestamp.mockReset().mockResolvedValue('2024-01-15T10:30:00Z');
+            dummyGitHubContext.payload = {
+                pull_request: {
+                    title: 'this is title',
+                    html_url: 'https://github.com/dummy/repo/pull/1',
+                    head: {
+                        sha: 'abcdef0123456789',
+                        user: {
+                            login: 'user',
+                        },
+                        repo: {
+                            updated_at: 'repo updated at timestamp',
+                        },
                     },
                 },
-            },
-        };
+            };
+        });
+
         const outputFilePath = path.join(__dirname, 'data', 'extract', 'go_output.txt');
-        const config = {
-            toolOptions: defaultToolOptions,
-            tool: 'go',
-            outputFilePath,
-        } as Config;
-        const { commit } = await extractResult(config);
-        const expectedUser = {
-            name: 'user',
-            username: 'user',
-        };
-        A.deepEqual(commit.author, expectedUser);
-        A.deepEqual(commit.committer, expectedUser);
-        A.equal(commit.id, 'abcdef0123456789');
-        A.equal(commit.message, 'this is title');
-        A.equal(commit.timestamp, 'repo updated at timestamp');
-        A.equal(commit.url, 'https://github.com/dummy/repo/pull/1/commits/abcdef0123456789');
+
+        it('collects the commit information from the payload', async function () {
+            const config = {
+                toolOptions: defaultToolOptions,
+                tool: 'go',
+                outputFilePath,
+            } as Config;
+            const { commit } = await extractResult(config);
+            const expectedUser = {
+                name: 'user',
+                username: 'user',
+            };
+            A.deepEqual(commit.author, expectedUser);
+            A.deepEqual(commit.committer, expectedUser);
+            A.equal(commit.id, 'abcdef0123456789');
+            A.equal(commit.message, 'this is title');
+            A.equal(commit.timestamp, '2024-01-15T10:30:00Z');
+            A.equal(commit.url, 'https://github.com/dummy/repo/pull/1/commits/abcdef0123456789');
+        });
+
+        it('resolves the timestamp from the head commit, not the repository update time', async function () {
+            const config = {
+                toolOptions: defaultToolOptions,
+                tool: 'go',
+                outputFilePath,
+                githubToken: 'abcd1234',
+            } as Config;
+            const { commit } = await extractResult(config);
+            A.notEqual(commit.timestamp, 'repo updated at timestamp');
+            expect(mockGetPullRequestCommitTimestamp).toHaveBeenCalledWith('abcdef0123456789');
+        });
+
+        it('leaves the timestamp out when it cannot be resolved', async function () {
+            mockGetPullRequestCommitTimestamp.mockResolvedValue(undefined);
+            const config = {
+                toolOptions: defaultToolOptions,
+                tool: 'go',
+                outputFilePath,
+            } as Config;
+            const { commit } = await extractResult(config);
+            A.equal(commit.timestamp, undefined);
+        });
     });
 
     it('collects the commit information from specified ref via REST API as fallback when githubToken and ref provided', async function () {

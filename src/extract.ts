@@ -5,6 +5,7 @@ import { Config, ToolType } from './config';
 import { extractPytestResult } from './pytest/extractPytestResult';
 import { z } from 'zod';
 import { getErrorMessage } from './getErrorMessage';
+import { getPullRequestCommitTimestamp } from './commit/getPullRequestCommitTimestamp';
 
 export const BenchmarkResult = z.object({
     name: z.coerce.string(),
@@ -41,7 +42,6 @@ interface PullRequest {
     head: {
         sha: string;
         user: { login: string };
-        repo: { updated_at: string };
     };
 }
 
@@ -167,7 +167,7 @@ export interface BenchmarkDotNetBenchmarkJson {
     Benchmarks: BenchmarkDotnetBenchmark[];
 }
 
-function getCommitFromPullRequestPayload(pr: PullRequest): Commit {
+async function getCommitFromPullRequestPayload(pr: PullRequest): Promise<Commit> {
     // On pull_request hook, head_commit is not available
     const id = pr.head.sha;
     const username = pr.head.user.login;
@@ -181,7 +181,7 @@ function getCommitFromPullRequestPayload(pr: PullRequest): Commit {
         committer: user,
         id,
         message: pr.title,
-        timestamp: pr.head.repo.updated_at,
+        timestamp: await getPullRequestCommitTimestamp(id),
         url: `${pr.html_url}/commits/${id}`,
     };
 }

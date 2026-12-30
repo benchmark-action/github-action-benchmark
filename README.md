@@ -730,6 +730,14 @@ e.g. Push when not running for a pull request
   if: github.event_name != 'pull_request'
 ```
 
+#### Pull request commit date
+
+On `pull_request` and `pull_request_target` events, the commit date of a result is the committer date of the
+checked-out commit when that is the pull request's head commit or its merge commit, and is left empty otherwise.
+In that second case the action logs a warning, because the results are recorded under the pull request's head
+commit although a different commit was checked out. If git cannot inspect the checked-out commit, the date is
+also left empty, and the cause is logged only as a debug message.
+
 #### Stability of Virtual Environment
 
 As far as watching the benchmark results of examples in this repository, the amplitude of the benchmarks
