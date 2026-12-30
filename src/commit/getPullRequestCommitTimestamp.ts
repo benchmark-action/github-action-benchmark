@@ -8,11 +8,10 @@ export async function getPullRequestCommitTimestamp(prHeadSha: string): Promise<
     const head = await classifyHeadCommit(prHeadSha);
 
     if (head.kind === 'other') {
+        const checkedOut = shortSha(head.sha);
+        const pullRequestHead = shortSha(prHeadSha);
         core.warning(
-            `The checked-out commit (${shortSha(head.sha)}) is neither this pull request's head commit ` +
-                `(${shortSha(prHeadSha)}) nor its merge commit, so the benchmark results are recorded under ` +
-                "the pull request's head commit without a commit date. " +
-                'See https://github.com/benchmark-action/github-action-benchmark#pull-request-commit-date',
+            `The checked-out commit (${checkedOut}) is neither this pull request's head commit (${pullRequestHead}) nor its merge commit, so the benchmark results are recorded under the pull request's head commit without a commit date. See https://github.com/benchmark-action/github-action-benchmark#pull-request-commit-date`,
         );
     }
     if (head.kind !== 'pull-request') {
