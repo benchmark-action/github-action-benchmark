@@ -499,7 +499,7 @@ async function loadDataJson(jsonPath: string): Promise<DataJson> {
                 `Could not load external JSON file for benchmark data at ${jsonPath}. Using empty default: ${err}`,
             );
         }
-        return { ...DEFAULT_DATA_JSON };
+        return { ...DEFAULT_DATA_JSON, entries: {} };
     }
 }
 

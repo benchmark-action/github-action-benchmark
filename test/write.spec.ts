@@ -897,6 +897,11 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             ok(len > 0);
             expect(expectedAdded).toEqual(json.entries[config.name][len - 1]); // Check the last item is the newest
 
+            if (data === null) {
+                expect(Object.keys(json.entries)).toEqual([config.name]);
+                expect(len).toEqual(1);
+            }
+
             if (data !== null) {
                 ok(json.lastUpdate > data.lastUpdate);
                 expect(data.repoUrl).toEqual(json.repoUrl);
