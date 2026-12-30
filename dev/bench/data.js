@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798627594826,
+  "lastUpdate": 1798627611606,
   "entries": {
     "Rust Benchmark": [
       {
@@ -81261,6 +81261,36 @@ window.BENCHMARK_DATA = {
           {
             "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
             "value": 1964944942.8397877,
+            "unit": "ops/s",
+            "extra": "iterations: 3\nforks: 1\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "24475e853f4068f010f37c87c79dca282565ecbf",
+          "message": "docs: add a contribution policy for AI-assisted pull requests (#413)\n\n## What\n\nAdds a short contribution policy in three places:\n\n- `CONTRIBUTING.md`: a \"Before you open a pull request\" section at the\ntop (link an accepted issue, you are responsible for AI-assisted code,\nno mass submissions).\n- `.github/pull_request_template.md`: a short template with a `Closes #`\nline and a checklist that restates the policy.\n- `AGENTS.md`: a first line pointing AI agents at `CONTRIBUTING.md`, so\nthe rules reach tools that only read agent instructions.\n\n## Why\n\nThe repo is getting a stream of mass-produced AI-generated PRs from\naccounts that open on the order of a hundred PRs a month across dozens\nof repos, racing to \"fix\" fresh issues. For example, #400 arrived about\n7 hours after issue #390 was opened. Maintainers currently have no\nwritten basis for closing these, and contributors have no written\nexpectation to meet.\n\nThe wording and structure follow TanStack/ai: a rule in\n`CONTRIBUTING.md`, a checklist item in the PR template, and a pointer at\nthe top of `AGENTS.md`.\n\n## Trade-offs\n\n- The policy is about responsibility, not a ban: AI tools are explicitly\nallowed as long as the author understands, tests and verifies the\nchange.\n- Requiring an accepted issue (`help wanted` label, or a maintainer's\nagreement) adds a step for drive-by contributors; unsolicited PRs may be\nclosed without review. That is the intended filter.\n- The `help wanted` label already exists in the repo. No code changes.\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801217828&installation_model_id=459970&pr_number=413&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F413&variant=show_it_working&signature=63fc8d5607a66a53bf9796a21635398f0e98fc5853370a9271a900a53e1abf94\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-light.svg\"><img\nalt=\"Show it working\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark-3x.png\"\nwidth=\"140\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/413?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-30T11:45:41+01:00",
+          "tree_id": "bc0200a81f118f81f8419cacc50d23e340f2b2a8",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/24475e853f4068f010f37c87c79dca282565ecbf"
+        },
+        "date": 1798627607094,
+        "tool": "jmh",
+        "benches": [
+          {
+            "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
+            "value": 3835310139.853373,
             "unit": "ops/s",
             "extra": "iterations: 3\nforks: 1\nthreads: 1"
           }
