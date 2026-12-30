@@ -7,28 +7,28 @@ branding:
 
 inputs:
   name:
-    description: 'Name of the benchmark. This value must be identical among all benchmarks'
-    required: true
+    description: 'Name of the benchmark suite. This value must be unique across all suites that write to the same data file, including suites in other repositories that share the same gh-repository and benchmark-data-dir-path'
+    required: false
     default: 'Benchmark'
   tool:
-    description: 'Tool to use get benchmark output. One of "cargo", "go", "benchmarkjs", "pytest", "googlecpp", "catch2", "julia", "benchmarkdotnet", "customBiggerIsBetter", "customSmallerIsBetter"'
+    description: 'Tool to use get benchmark output. One of "cargo", "go", "benchmarkjs", "pytest", "googlecpp", "catch2", "julia", "jmh", "benchmarkdotnet", "benchmarkluau", "customBiggerIsBetter", "customSmallerIsBetter"'
     required: true
   output-file-path:
     description: 'A path to file which contains the benchmark output'
     required: true
   gh-pages-branch:
     description: 'Branch for gh-pages'
-    required: true
+    required: false
     default: 'gh-pages'
   gh-repository:
     description: 'Url to an optional different repository to store benchmark results'
     required: false
   benchmark-data-dir-path:
     description: 'Path to directory which contains benchmark files on GitHub pages branch'
-    required: true
+    required: false
     default: 'dev/bench'
   github-token:
-    description: 'GitHub API token to pull/push GitHub pages branch and deploy GitHub pages. For public repository, this must be personal access token for now. Please read README.md for more details'
+    description: 'GitHub API token to pull/push GitHub pages branch and leave comments. Required for auto-push, comment-always, comment-on-alert and gh-repository, when the event payload has neither head_commit nor pull_request (e.g. schedule, workflow_dispatch), and for private repositories that fetch the GitHub pages branch (the fetch does not use checkout credentials). Please read README.md for more details'
     required: false
   ref:
     description: 'optional Ref to use when finding commit'
