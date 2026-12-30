@@ -1,6 +1,6 @@
 import * as github from '@actions/github';
 import { wrapBodyWithBenchmarkTags } from './benchmarkCommentTags';
-import { findExistingPRReviewId } from './findExistingPRReviewId';
+import { findExistingPRReview } from './findExistingPRReview';
 import * as core from '@actions/core';
 
 export async function leavePRComment(
@@ -17,15 +17,9 @@ export async function leavePRComment(
 
         const bodyWithTags = wrapBodyWithBenchmarkTags(commentId, body);
 
-        const existingCommentId = await findExistingPRReviewId(
-            repoOwner,
-            repoName,
-            pullRequestNumber,
-            commentId,
-            token,
-        );
+        const existingReview = await findExistingPRReview(repoOwner, repoName, pullRequestNumber, commentId, token);
 
-        if (!existingCommentId) {
+        if (!existingReview) {
             core.debug('creating new pr comment');
             const createReviewResponse = await client.rest.pulls.createReview({
                 owner: repoOwner,
@@ -53,7 +47,7 @@ export async function leavePRComment(
             // eslint-disable-next-line @typescript-eslint/naming-convention
             pull_number: pullRequestNumber,
             // eslint-disable-next-line @typescript-eslint/naming-convention
-            review_id: existingCommentId,
+            review_id: existingReview.id,
             body: bodyWithTags,
         });
 

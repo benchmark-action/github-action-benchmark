@@ -1,7 +1,7 @@
 import * as github from '@actions/github';
 import * as core from '@actions/core';
 import { wrapBodyWithBenchmarkTags } from './benchmarkCommentTags';
-import { findExistingPRReviewId } from './findExistingPRReviewId';
+import { findExistingPRReview } from './findExistingPRReview';
 
 export async function clearExistingPRAlertReview(
     repoOwner: string,
@@ -12,9 +12,14 @@ export async function clearExistingPRAlertReview(
     token: string,
 ) {
     const commentId = `${benchName} Alert`;
-    const existingReviewId = await findExistingPRReviewId(repoOwner, repoName, pullRequestNumber, commentId, token);
-    if (!existingReviewId) {
+    const existingReview = await findExistingPRReview(repoOwner, repoName, pullRequestNumber, commentId, token);
+    if (!existingReview) {
         core.debug('No existing performance alert review to clear');
+        return;
+    }
+    const run = existingReview.body.match(/\n<!-- benchmark-run: (\S+) (\d+) -->\n/);
+    if (run && (run[1] !== encodeURIComponent(github.context.workflow) || Number(run[2]) > github.context.runNumber)) {
+        core.debug('Skipping performance alert from another workflow or a newer run');
         return;
     }
     const client = github.getOctokit(token);
@@ -29,7 +34,7 @@ export async function clearExistingPRAlertReview(
         // eslint-disable-next-line @typescript-eslint/naming-convention
         pull_number: pullRequestNumber,
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        review_id: existingReviewId,
+        review_id: existingReview.id,
         body: wrapBodyWithBenchmarkTags(commentId, body),
     });
     core.debug('Cleared existing performance alert review');

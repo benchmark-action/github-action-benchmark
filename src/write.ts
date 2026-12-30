@@ -291,7 +291,7 @@ async function handleAlert(benchName: string, curSuite: Benchmark, prevSuite: Be
                 benchName,
                 curSuite.commit.id,
                 githubToken,
-            );
+            ).catch((error) => core.warning(`Could not clear the previous performance alert: ${error}`));
         }
         return;
     }
@@ -304,7 +304,11 @@ async function handleAlert(benchName: string, curSuite: Benchmark, prevSuite: Be
         if (!githubToken) {
             throw new Error("'comment-on-alert' input is set but 'github-token' input is not set");
         }
-        const res = await leaveComment(curSuite.commit.id, body, `${benchName} Alert`, githubToken);
+        const { payload, workflow, runNumber } = github.context;
+        const reviewBody = payload.pull_request?.number
+            ? `${body}\n<!-- benchmark-run: ${encodeURIComponent(workflow)} ${runNumber} -->`
+            : body;
+        const res = await leaveComment(curSuite.commit.id, reviewBody, `${benchName} Alert`, githubToken);
         const url = res.data.html_url;
         message = body + `\nComment was generated at ${url}`;
     }

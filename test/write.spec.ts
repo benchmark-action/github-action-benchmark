@@ -73,6 +73,7 @@ const gitHubContext = {
         } as RepositoryPayloadSubset | null,
     },
     workflow: 'Workflow name',
+    runNumber: 12,
 };
 
 jest.mock('@actions/core', () => ({
@@ -215,11 +216,28 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             gitHubContext.payload.repository = savedRepository;
         });
 
-        it.each([true, false])('clears an earlier PR alert only if present (existing: %s)', async (existing) => {
-            const config = { ...defaultCfg, commentOnAlert: true, githubToken: 'token' };
-            const review = { id: 42, body: wrapBodyWithBenchmarkTags('Test benchmark Alert', 'Regression') };
-            mockPulls.listReviews.mockResolvedValue({ data: existing ? [review] : [] });
-            mockPulls.updateReview.mockClear();
+        it.each([
+            ['legacy alert', 1],
+            ['missing alert', 0],
+            ['second page', 1],
+            ['newer alert', 0],
+            ['lookup fails', 0],
+            ['update fails', 1],
+            ['regression', 1],
+        ] as const)('updates PR alert reviews: %s', async (scenario, updates) => {
+            const config = { ...defaultCfg, commentOnAlert: true, failOnAlert: false, githubToken: 'token' };
+            const body =
+                scenario === 'newer alert' ? 'Regression\n<!-- benchmark-run: Workflow%20name 13 -->' : 'Regression';
+            const review = { id: 42, body: wrapBodyWithBenchmarkTags('Test benchmark Alert', body) };
+            mockPulls.listReviews.mockReset().mockResolvedValue({ data: scenario === 'missing alert' ? [] : [review] });
+            mockPulls.updateReview.mockReset().mockResolvedValue({ data: {} });
+            if (scenario === 'second page') {
+                mockPulls.listReviews.mockResolvedValueOnce({ data: Array(100).fill({ body: 'Other' }) });
+            } else if (scenario === 'lookup fails') {
+                mockPulls.listReviews.mockRejectedValueOnce(new Error('Unavailable'));
+            } else if (scenario === 'update fails') {
+                mockPulls.updateReview.mockRejectedValueOnce(new Error('Forbidden'));
+            }
             Object.assign(gitHubContext.payload, { pull_request: { number: 7 } });
             try {
                 const previous: Benchmark = {
@@ -232,15 +250,26 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
                     dataJson,
                     JSON.stringify({ lastUpdate, repoUrl, entries: { [config.name]: [previous] } }),
                 );
-                await writeBenchmark({ ...previous, commit: commit('fixed') }, config);
+                await writeBenchmark(
+                    {
+                        ...previous,
+                        commit: commit('fixed'),
+                        benches: [bench('fib', scenario === 'regression' ? 300 : 100)],
+                    },
+                    config,
+                );
             } finally {
                 Reflect.deleteProperty(gitHubContext.payload, 'pull_request');
             }
             expect(mockPulls.createReview).not.toHaveBeenCalled();
-            expect(mockPulls.updateReview).toHaveBeenCalledTimes(existing ? 1 : 0);
-            if (existing) {
+            expect(mockPulls.updateReview).toHaveBeenCalledTimes(updates);
+            if (scenario === 'second page') {
+                expect(mockPulls.listReviews).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+            }
+            if (updates) {
+                const expected = scenario === 'regression' ? '<!-- benchmark-run: Workflow%20name 12 -->' : 'fixed';
                 expect(mockPulls.updateReview).toHaveBeenCalledWith(
-                    expect.objectContaining({ review_id: 42, body: expect.stringContaining('fixed') }),
+                    expect.objectContaining({ review_id: 42, body: expect.stringContaining(expected) }),
                 );
             }
         });
