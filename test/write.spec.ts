@@ -848,6 +848,21 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
             expect(core.warning).not.toHaveBeenCalled();
         });
 
+        it('reports a malformed external JSON file as a warning, not a notice', async function () {
+            jest.mocked(core.notice).mockClear();
+            jest.mocked(core.warning).mockClear();
+            gitHubContext.payload.repository = savedRepository;
+            await fs.writeFile(dataJson, '{not json', 'utf8');
+
+            await writeBenchmark(
+                { commit: commit('current commit id'), date: lastUpdate, tool: 'cargo', benches: [bench('b', 1)] },
+                defaultCfg,
+            );
+
+            expect(core.warning).toHaveBeenCalledTimes(1);
+            expect(core.notice).not.toHaveBeenCalled();
+        });
+
         it.each(normalCases)('$it', async function (t) {
             const { data, added, config, repoPayload, error, commitComment } = t;
             const expectedAdded = t.expectedAdded ?? added;
