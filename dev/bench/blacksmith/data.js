@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798627207094,
+  "lastUpdate": 1798627218211,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -3380,6 +3380,44 @@ window.BENCHMARK_DATA = {
             "name": "Fibonacci 20",
             "value": 3.5028,
             "range": "± 201.891",
+            "unit": "us",
+            "extra": "100 samples\n6 iterations"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3bcaa12d1a5647f07d3dd2d9e3c8f80af10fab1e",
+          "message": "fix: decide bigger-is-better from the result unit (#365) (#410)\n\n## Problem\n\nThe direction of the comparison was fixed per tool. JMH and Go were\nalways treated as smaller-is-better, so JMH Throughput mode (`ops/s`,\n`ops/ms`, …) and Go rate metrics (`MB/s`) were judged backwards: alerts\nfired when throughput improved and stayed silent when it dropped.\n\nThis happened in our own CI: run 50800225224 failed on the JMH example\nbecause throughput doubled (1969458551 → 4084543212 ops/s) and was\nreported as \"2.07x worse\".\n\n## Change\n\nThe direction now comes from each result's unit, for every tool. The\nlogic lives in `src/direction/`, and `getRatio` in `write.ts` calls\n`isBiggerBetter(tool, current.unit)`. `getRatio` is the only place that\nuses the direction: the alert check, the PR/commit comment ratio column\nand the job summary all go through it. The chart page does not use it.\n\nRule, applied to the unit after `canonicalizeUnit` (trimmed, lowercased,\n`µs`/`μs` → `us`):\n\n- **Rate**: `<anything>/<time>` → bigger is better. Examples: `ops/s`,\n`ops/us`, `iter/sec`, `MB/s`, `req/s`.\n- **Time**: `<time>` or `<time>/<anything>` → smaller is better.\nExamples: `ns`, `ms`, `ns/iter`, `ns/op`, `s/op`.\n- The time units are `s`, `sec`, `second(s)`, `ms`, `us`, `ns`, `min`,\n`h`.\n\n## Exceptions and fallback\n\n- `customBiggerIsBetter` and `customSmallerIsBetter` ignore the unit.\nThe user picked the direction explicitly.\n- Any other unit (`B/op`, `allocs/op`, `cycles/iter`, empty, Go's\ncombined multi-metric strings) falls back to the tool's previous\ndefault. Everything that is not a rate or a time behaves exactly as\nbefore.\n\nThe ratio uses the current result's unit. `normalizeBenchmarkResult` has\nalready converted that result to the previous unit when the two are\nconvertible, so both values share a unit. Unit normalization itself is\nunchanged.\n\n## Behaviour change users may notice\n\n- Alerts for JMH throughput benchmarks and Go rate metrics (`MB/s` etc.)\nflip to the correct direction. A drop now alerts, and an improvement no\nlonger does.\n- A `pytest` or `benchmarkjs` result with a time unit would now be\nsmaller-is-better. Their extractors emit rate units, so nothing should\nchange in practice.\n- Risk: a unit that looks like a rate but is not meant to be\nbigger-is-better would flip. The custom tools remain the escape hatch.\n\nThe README gets a short \"Which direction is worse\" subsection under\n`alert-threshold`.\n\nFixes #365. Supersedes #366 and #374. Thanks to @lixiaoyong01 (#366) and\n@Boulea7 (#374) for the reports and the first fixes, which shaped this\none.\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801214565&installation_model_id=459970&pr_number=410&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F410&variant=prove_it_works&signature=57d2e94724ee13a39e5dae7be75f6862ff7cf5f98d3c49e3756b19ccdf86b648\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-light.svg\"><img\nalt=\"Prove it works\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark-3x.png\"\nwidth=\"129\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/410?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-30T11:38:14+01:00",
+          "tree_id": "90757010265f1a35474165203d6c9d0b441a369b",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/3bcaa12d1a5647f07d3dd2d9e3c8f80af10fab1e"
+        },
+        "date": 1798627214524,
+        "tool": "catch2",
+        "benches": [
+          {
+            "name": "Fibonacci 10",
+            "value": 38.8184,
+            "range": "± 0.793099",
+            "unit": "ns",
+            "extra": "100 samples\n438 iterations"
+          },
+          {
+            "name": "Fibonacci 20",
+            "value": 3.11189,
+            "range": "± 114.997",
             "unit": "us",
             "extra": "100 samples\n6 iterations"
           }
