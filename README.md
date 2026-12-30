@@ -12,7 +12,7 @@ and monitor the results on GitHub Actions workflow.
   a chart view. Benchmark results are visualized on the GitHub pages of your project.
 - This action can detect possible performance regressions by comparing benchmark results. When
   benchmark results get worse than previous exceeding the specified threshold, it can raise an alert
-  via commit comment or workflow failure.
+  via commit comment (pull request comment on `pull_request` events) or workflow failure.
 
 This action currently supports the following tools:
 
@@ -24,9 +24,9 @@ This action currently supports the following tools:
 - [Catch2][catch2] for C++ projects
 - [BenchmarkTools.jl][] for Julia packages
 - [Benchmark.Net][benchmarkdotnet] for .Net projects
-- [benchmarkluau](https://github.com/Roblox/luau/tree/master/bench) for Luau projects
+- [benchmarkluau](https://github.com/luau-lang/luau/tree/master/bench) for Luau projects
 - [JMH][jmh] for Java projects
-- Custom benchmarks where either 'biggerIsBetter' or 'smallerIsBetter'
+- Custom benchmarks where either `customBiggerIsBetter` or `customSmallerIsBetter`
 
 Multiple languages in the same repository are supported for polyglot projects.
 
@@ -50,7 +50,7 @@ definitions are in [.github/workflows/](./.github/workflows) directory. Live wor
 | Julia | [![Julia Example][julia-badge]][julia-workflow-example]                 | [examples/julia](./examples/julia)           |
 | .Net         | [![C# Benchmark.Net Example Workflow][benchmarkdotnet-badge]][benchmarkdotnet-workflow-example] | [examples/benchmarkdotnet](./examples/benchmarkdotnet) |
 | Java         | [![Java Example Workflow][java-badge]][java-workflow-example] | [examples/java](./examples/java) |
-| Luau         | Coming soon | Coming soon |
+| Luau         | No example workflow yet | No example project yet |
 
 All benchmark charts from above workflows are gathered in GitHub pages:
 
@@ -108,7 +108,8 @@ At bottom of the page, the download button is available for downloading benchmar
 ### Alert comment on commit page
 
 This action can raise [an alert comment][alert-comment-example]. to the commit when its benchmark
-results are worse than previous exceeding a specified threshold.
+results are worse than previous exceeding a specified threshold. On `pull_request` events, the comment
+is left on the pull request instead.
 
 ![alert comment](https://raw.githubusercontent.com/rhysd/ss/master/github-action-benchmark/alert-comment.png)
 
@@ -130,7 +131,7 @@ However, there is no good free tool to watch the performance easily and continuo
 ## How to use
 
 This action takes a file that contains benchmark output. And it outputs the results to GitHub Pages
-branch and/or alert commit comment.
+branch and/or alert commit comment (pull request comment on `pull_request` events).
 
 
 ### Minimal setup
@@ -150,19 +151,22 @@ jobs:
     name: Performance regression check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "stable"
       # Run benchmark with `go test -bench` and stores the output to a file
       - name: Run benchmark
         run: go test -bench 'BenchmarkFib' | tee output.txt
-      # Download previous benchmark result from cache (if exists)
+      # Download the latest previous benchmark result from cache (if exists).
+      # The updated file is saved under a new per-commit key at the end of the job.
       - name: Download previous benchmark data
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ./cache
-          key: ${{ runner.os }}-benchmark
+          key: ${{ runner.os }}-benchmark-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-benchmark-
       # Run `github-action-benchmark` action
       - name: Store benchmark result
         uses: benchmark-action/github-action-benchmark@v1
@@ -175,7 +179,6 @@ jobs:
           external-data-json-path: ./cache/benchmark-data.json
           # Workflow will fail when an alert happens
           fail-on-alert: true
-      # Upload the updated cache file for the next job by actions/cache
 ```
 
 The step which runs `github-action-benchmark` does followings:
@@ -186,8 +189,8 @@ The step which runs `github-action-benchmark` does followings:
    the workflow fails and the failure is notified to you
 
 By default, this action marks the result as performance regression when it is worse than the previous
-exceeding 200% threshold. For example, if the previous benchmark result was 100 iter/ns and this time
-it is 230 iter/ns, it means 230% worse than the previous and an alert will happen. The threshold can
+exceeding 200% threshold. For example, if the previous benchmark result was 100 ns/iter and this time
+it is 230 ns/iter, it means 230% worse than the previous and an alert will happen. The threshold can
 be changed by `alert-threshold` input.
 
 A live workflow example is [here](.github/workflows/minimal.yml). And the results of the workflow can
@@ -210,18 +213,19 @@ In addition to the above setup, GitHub API token needs to be given to enable `co
     github-token: ${{ secrets.GITHUB_TOKEN }}
     # Enable alert commit comment
     comment-on-alert: true
-    # Mention @rhysd in the commit comment
-    alert-comment-cc-users: '@rhysd'
+    # Mention @ktrz in the commit comment
+    alert-comment-cc-users: '@ktrz'
 ```
 
 `secrets.GITHUB_TOKEN` is [a GitHub API token automatically generated for each workflow run][help-github-token].
 It is necessary to send a commit comment when the benchmark result of the commit is detected as possible
-performance regression.
+performance regression. On `pull_request` events, the action leaves the comment on the pull request
+instead, which needs the `pull-requests: write` permission.
 
 Now, in addition to making workflow fail, the step leaves a commit comment when it detects performance
 regression [like this][alert-comment-example]. Though `alert-comment-cc-users` input is not mandatory for
 this, I recommend to set it to make sure you can notice the comment via GitHub notification. Please note
-that this value must be quoted like `'@rhysd'` because [`@` is an indicator in YAML syntax](https://yaml.org/spec/1.2/spec.html#id2772075).
+that this value must be quoted like `'@ktrz'` because [`@` is an indicator in YAML syntax](https://yaml.org/spec/1.2/spec.html#id2772075).
 
 A live workflow example is [here](.github/workflows/commit-comment.yml). And the results of the workflow
 can be seen [here][commit-comment-workflow-example].
@@ -246,8 +250,8 @@ option.
     comment-on-alert: true
     # Enable Job Summary for PRs
     summary-always: true
-    # Mention @rhysd in the commit comment
-    alert-comment-cc-users: '@rhysd'
+    # Mention @ktrz in the commit comment
+    alert-comment-cc-users: '@ktrz'
 ```
 
 ### Charts on GitHub Pages
@@ -269,7 +273,7 @@ $ git push origin gh-pages:gh-pages
 Now you're ready for workflow setup.
 
 ```yaml
-# Do not run this workflow on pull request since this workflow has permission to modify contents.
+# Do not auto-push from pull requests since this workflow has permission to modify contents.
 on:
   push:
     branches:
@@ -286,8 +290,8 @@ jobs:
     name: Performance regression check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "stable"
       # Run benchmark with `go test -bench` and stores the output to a file
@@ -325,8 +329,8 @@ a path to put the benchmark dashboard page. If they don't fit your use case, ple
 `gh-pages-branch`, `gh-repository` and `benchmark-data-dir-path` inputs.
 
 This action merges all benchmark results into one GitHub pages branch. If your workflows have multiple
-steps to check benchmarks from multiple tools, please give `name` input to each step to make each
-benchmark results identical.
+steps to check benchmarks from multiple tools, please give a different `name` input to each step so that
+the results of each benchmark suite are kept apart.
 
 Please see the above ['Examples' section](#examples) to see live workflow examples for each language.
 
@@ -343,10 +347,11 @@ If you don't want to pass GitHub API token to this action, it's still OK.
     auto-push: false
 # Push gh-pages branch by yourself
 - name: Push benchmark result
-  run: git push 'https://you:${{ secrets.GITHUB_TOKEN }}@github.com/you/repo-name.git' gh-pages:gh-pages
+  run: git push origin gh-pages:gh-pages
 ```
 
-Please add a step to push the branch to the remote.
+Please add a step to push the branch to the remote. It uses the credentials that `actions/checkout`
+persists, so the job needs the `contents: write` permission.
 
 
 ### Tool specific setup
@@ -359,10 +364,12 @@ and store it to file. Then specify the file path to `output-file-path` input.
 - [Benchmark.js for JavaScript/TypeScript projects](./examples/benchmarkjs/README.md)
 - [pytest-benchmark for Python projects with pytest](./examples/pytest/README.md)
 - [Google Benchmark Framework for C++ projects](./examples/cpp/README.md)
-- [catch2 for C++ projects](./examples/cpp/README.md)
+- [Catch2 for C++ projects](./examples/catch2/README.md)
+- [Catch2 v2 for C++ projects](./examples/catch2_v2/README.md)
+- [Criterion.rs for Rust projects](./examples/criterion-rs/README.md)
 - [BenchmarkTools.jl for Julia projects](./examples/julia/README.md)
 - [Benchmark.Net for .Net projects](./examples/benchmarkdotnet/README.md)
-- [benchmarkluau for Luau projects](#) - Examples for this are still a work in progress.
+- benchmarkluau for Luau projects: supported, but there is no example yet.
 
 These examples are run in workflows of this repository as described in the 'Examples' section above.
 
@@ -371,12 +378,12 @@ These examples are run in workflows of this repository as described in the 'Exam
 
 Input definitions are written in [action.yml](./action.yml).
 
-#### `name` (Required)
+#### `name` (Optional)
 
 - Type: String
 - Default: `"Benchmark"`
 
-Name of the benchmark. This value must be identical across all benchmarks in your repository.
+Name of the benchmark suite. This value must be unique across all suites that write to the same data file, including suites in other repositories that share the same `gh-repository` and `benchmark-data-dir-path`.
 
 #### `tool` (Required)
 
@@ -393,7 +400,7 @@ Tool for running benchmark. The value must be one of `"cargo"`, `"go"`, `"benchm
 
 Path to a file which contains the output from benchmark tool. The path can be relative to repository root.
 
-#### `gh-pages-branch`
+#### `gh-pages-branch` (Optional)
 
 - Type: String
 - Default: `"gh-pages"`
@@ -409,10 +416,9 @@ to `master` and `benchmark-data-dir-path` to the directory under `docs` like `do
 
 Url to an optional different repository to store benchmark results (eg. `github.com/benchmark-action/github-action-benchmark-results`)
 
-NOTE: if you want to auto push to a different repository you need to use a separate Personal Access Token that has a write access to the specified repository.
-If you are not using the `auto-push` option then you can avoid passing the `gh-token` if your data repository is public
+NOTE: `github-token` is required when `gh-repository` is set. If you want to auto push to a different repository you need to use a separate Personal Access Token that has a write access to the specified repository.
 
-#### `benchmark-data-dir-path` (Required)
+#### `benchmark-data-dir-path` (Optional)
 
 - Type: String
 - Default: `"dev/bench"`
@@ -427,7 +433,11 @@ The path can be relative to repository root.
 - Type: String
 - Default: N/A
 
-GitHub API access token.
+GitHub API access token, usually `${{ secrets.GITHUB_TOKEN }}`. It is required when `auto-push`,
+`comment-always`, `comment-on-alert` or `gh-repository` is set, and when the event payload has neither
+`head_commit` nor `pull_request` (e.g. `schedule`, `workflow_dispatch`), where the action reads the commit from the GitHub API.
+It is also required for private repositories that fetch the GitHub Pages branch, because the fetch does not use the
+credentials set up by `actions/checkout`. It is not needed for that reason when `external-data-json-path` is used.
 
 #### `ref` (Optional)
 
@@ -476,7 +486,7 @@ customized version.
 - Default: `false`
 
 If it is set to `true`, this action automatically pushes the generated commit to GitHub Pages branch.
-Otherwise, you need to push it by your own. Please read 'Commit comment' section above for more details.
+Otherwise, you need to push it by your own. Please read 'Charts on GitHub Pages' section above for more details.
 
 #### `comment-always` (Optional)
 
@@ -484,7 +494,16 @@ Otherwise, you need to push it by your own. Please read 'Commit comment' section
 - Default: `false`
 
 If it is set to `true`, this action will leave a commit comment comparing the current benchmark with previous.
+On `pull_request` events, the comment is left on the pull request instead.
 `github-token` is necessary as well.
+
+#### `summary-always` (Optional)
+
+- Type: Boolean
+- Default: `false`
+
+If it is set to `true`, this action will add a [job summary][job-summaries] comparing the current benchmark
+with previous. See the 'Job Summary' section above.
 
 #### `save-data-file` (Optional)
 
@@ -522,6 +541,7 @@ Whether a bigger or a smaller value is worse depends on the unit of each result,
 - Default: `false`
 
 If it is set to `true`, this action will leave a commit comment when an alert happens [like this][alert-comment-example].
+On `pull_request` events, the comment is left on the pull request instead.
 `github-token` is necessary as well. For the threshold, please see `alert-threshold` also.
 
 #### `fail-on-alert` (Optional)
@@ -547,7 +567,7 @@ will be used to determine if the workflow should fail. Default value is set to t
 - Default: N/A
 
 Comma-separated GitHub user names mentioned in alert commit comment like `"@foo,@bar"`. These users
-will be mentioned in a commit comment when an alert happens. For configuring alerts, please see
+will be mentioned in a commit comment (or pull request comment) when an alert happens. For configuring alerts, please see
 `alert-threshold` and `comment-on-alert` also.
 
 #### `external-data-json-path` (Optional)
@@ -683,11 +703,12 @@ No action output is set by this action for the parent GitHub workflow.
 
 ### Caveats
 
-#### Run only on your branches
+#### Push only from your branches
 
-Please ensure that your benchmark workflow runs only on your branches. Please avoid running it on
-pull requests. If a branch were pushed to GitHub pages branch on a pull request, anyone who creates
-a pull request on your repository could modify your GitHub pages branch.
+Please ensure that your benchmark workflow pushes to GitHub pages branch only from your branches. Do not
+use `auto-push` or push the branch yourself on pull requests. If a branch were pushed to GitHub pages
+branch on a pull request, anyone who creates a pull request on your repository could modify your GitHub
+pages branch.
 
 For this, you can specify a branch that runs your benchmark workflow on `on:` section. Or set the
 proper condition to `if:` section of step which pushes GitHub pages.
@@ -748,8 +769,6 @@ Every release will appear on your GitHub notifications page.
 
 ## Future work
 
-- Support pull requests. Instead of updating GitHub pages, add a comment to the pull request to explain
-  benchmark results.
 - Add more benchmark tools:
   - [airspeed-velocity Python benchmarking tool](https://github.com/airspeed-velocity/asv)
 - Allow uploading results to metrics services such as [mackerel](https://en.mackerel.io/)
@@ -818,8 +837,8 @@ Every release will appear on your GitHub notifications page.
 [lighthouse-ci]: https://github.com/GoogleChrome/lighthouse-ci
 [bencher]: https://github.com/bencherdev/bencher
 [Bencher CLI]: https://bencher.dev/docs/how-to/install-cli/#github-actions
-[BenchmarkTools.jl]: https://github.com/JuliaCI/BaseBenchmarks.jl
+[BenchmarkTools.jl]: https://github.com/JuliaCI/BenchmarkTools.jl
 [benchmarkdotnet]: https://benchmarkdotnet.org
 [benchmarkdotnet-badge]: https://github.com/benchmark-action/github-action-benchmark/actions/workflows/benchmarkdotnet.yml/badge.svg
-[benchmarkdotnet-workflow-example]: https://github.com/rhysd/github-action-benchmark/actions?query=workflow%3A%22Benchmark.Net+Example%22
+[benchmarkdotnet-workflow-example]: https://github.com/benchmark-action/github-action-benchmark/actions?query=workflow%3A%22Benchmark.Net+Example%22
 [job-summaries]: https://github.blog/2022-05-09-supercharging-github-actions-with-job-summaries/
