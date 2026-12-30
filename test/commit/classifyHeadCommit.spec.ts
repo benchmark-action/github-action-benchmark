@@ -17,22 +17,18 @@ jest.mock('../../src/git', () => ({
         if (git.fails) {
             throw new Error('not a git repository');
         }
-        switch (args.join(' ')) {
-            case 'rev-parse HEAD':
-                return `${git.head}\n`;
-            case 'cat-file -p HEAD':
-                return [
-                    'tree 3333333333333333333333333333333333333333',
-                    ...git.parents.map((parent) => `parent ${parent}`),
-                    'author a <a@example.com> 1705311000 +0000',
-                    'committer c <c@example.com> 1705314600 +0100',
-                    '',
-                    'message',
-                    '',
-                ].join('\n');
-            default:
-                throw new Error(`unexpected git ${args.join(' ')}`);
+        if (args.join(' ') !== 'rev-parse HEAD') {
+            throw new Error(`unexpected git ${args.join(' ')}`);
         }
+        return `${git.head}\n`;
+    },
+}));
+jest.mock('../../src/commit/readHeadParents', () => ({
+    async readHeadParents() {
+        if (git.fails) {
+            throw new Error('not a git repository');
+        }
+        return git.parents;
     },
 }));
 

@@ -63,7 +63,7 @@ mv .release/dist/src/ ./dist/
 mv .release/*.json .
 mv .release/node_modules .
 
-git add action.yml action-types.yml ./dist/src/*.js package.json package-lock.json node_modules
+git add action.yml action-types.yml ./dist/src package.json package-lock.json node_modules
 set +x
 
 echo "Done. Please check 'git diff --cached' to verify changes. If ok, add version tag and push it to remote"

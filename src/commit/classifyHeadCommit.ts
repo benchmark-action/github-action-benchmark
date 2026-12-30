@@ -1,5 +1,6 @@
 import * as core from '@actions/core';
 import { cmd } from '../git';
+import { readHeadParents } from './readHeadParents';
 import { getErrorMessage } from '../getErrorMessage';
 
 export async function classifyHeadCommit(
@@ -10,7 +11,7 @@ export async function classifyHeadCommit(
         if (sha === prHeadSha) {
             return { kind: 'pull-request' };
         }
-        const parents = await readParents();
+        const parents = await readHeadParents();
         if (parents.length >= 2 && parents.includes(prHeadSha)) {
             return { kind: 'pull-request' };
         }
@@ -19,14 +20,4 @@ export async function classifyHeadCommit(
         core.debug(`Could not inspect the checked-out commit: ${getErrorMessage(err)}`);
         return { kind: 'unknown' };
     }
-}
-
-// `git log --format=%P` shows no parents at a shallow clone's boundary; the raw commit object still lists them.
-async function readParents(): Promise<string[]> {
-    const object = await cmd([], 'cat-file', '-p', 'HEAD');
-    const headers = object.slice(0, object.indexOf('\n\n'));
-    return headers
-        .split('\n')
-        .filter((line) => line.startsWith('parent '))
-        .map((line) => line.slice('parent '.length));
 }
