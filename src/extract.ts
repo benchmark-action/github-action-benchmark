@@ -2,6 +2,7 @@
 import { promises as fs } from 'fs';
 import * as github from '@actions/github';
 import { Config, ToolType } from './config';
+import { extractLuauBenchmarkResult } from './luau/extractLuauBenchmarkResult';
 import { extractPytestResult } from './pytest/extractPytestResult';
 import { z } from 'zod';
 import { getErrorMessage } from './getErrorMessage';
@@ -611,26 +612,6 @@ function extractCustomBenchmarkResult(output: string): BenchmarkResult[] {
             )}`,
         );
     }
-}
-
-function extractLuauBenchmarkResult(output: string): BenchmarkResult[] {
-    const lines = output.split(/\n/);
-    const results: BenchmarkResult[] = [];
-
-    for (const line of lines) {
-        if (!line.startsWith('SUCCESS')) continue;
-        const [_0, name, _2, valueStr, _4, range, _6, extra] = line.split(/\s+/);
-
-        results.push({
-            name: name,
-            value: parseFloat(valueStr),
-            unit: valueStr.replace(/.[0-9]+/g, ''),
-            range: `±${range}`,
-            extra: extra,
-        });
-    }
-
-    return results;
 }
 
 export async function extractResult(config: Config): Promise<Benchmark> {
