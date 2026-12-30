@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798663998485,
+  "lastUpdate": 1798664085196,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -4674,6 +4674,42 @@ window.BENCHMARK_DATA = {
             "value": 28.3371970026921,
             "unit": "ns",
             "range": "± 0.9950766838692685"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f072976f2753933d7231da24a1e01cbe4b004567",
+          "message": "fix: take the pull request commit date from the checked-out commit (#327) (#343)\n\n## The bug\n\nFor `pull_request` events the action built the commit from\n`pull_request.head` and took its timestamp from\n`pr.head.repo.updated_at`. That is the time the repository's metadata\nlast changed, not the time of any commit. For a PR from a fork it can be\nmonths old, so the tooltip showed a date that had nothing to do with the\nbenchmarked code.\n\nThe `pull_request` payload carries no commit date at all: `head` has\nonly the sha, ref, user and repository. The other repository timestamps\n(`pushed_at`, `created_at`) describe the whole fork, not this PR;\n`pushed_at` changes when any branch of the fork is pushed.\n\n## The fix\n\nThe commit that was actually benchmarked is the one checked out. With\nthe default `actions/checkout` on `pull_request` that is the merge\ncommit of the PR, and with a head-ref checkout it is `pr.head.sha`\nitself. So for `pull_request` and `pull_request_target` payloads:\n\n- HEAD is `pr.head.sha`, or a merge commit with `pr.head.sha` as a\nparent → the committer date of HEAD (`git log -1 --format=%cI HEAD`).\n- Anything else → the timestamp is left undefined.\n\nUndefined rather than a guess, because the timestamp is display-only: it\nis shown in the chart tooltip and nothing sorts or compares by it. The\ntime of the run is already stored separately in each entry's `date`. A\nmade-up value (the current time, `updated_at`, `pushed_at`) would look\nauthoritative while being wrong. `Commit.timestamp` was already\noptional.\n\nThere is no GitHub API call and `github-token` is no longer used for\nthis.\n\nThe check lives in `src/commit/classifyHeadCommit.ts` and returns one of\nthree states, so the timestamp and the warning come from the same check:\n\n- `pull-request`: HEAD is the head or merge commit → date.\n- `other`: git works but HEAD is something else → no date, plus a\nwarning.\n- `unknown`: git cannot answer (not a repository, a command fails) → no\ndate, `core.debug` only.\n\n## The warning\n\nWhen HEAD is a different commit, the results are still recorded under\n`pr.head.sha`, although that is not what was benchmarked. That is worth\ntelling the user, so the action logs once:\n\n> The checked-out commit (1111111) is neither this pull request's head\ncommit (abcdef0) nor its merge commit, so the benchmark results are\nrecorded under the pull request's head commit without a commit date. See\nhttps://github.com/benchmark-action/github-action-benchmark#pull-request-commit-date\n\nIt is a warning and not a failure: the run still produced valid results,\nand the common cause is `pull_request_target`, where checking out the\nbase branch is the safe default. The text deliberately does not tell\nusers to check out the PR head, because under `pull_request_target` that\nis the unsafe pattern.\n\n## Things worth a look\n\n- **Committer date, not author date.** A rebased or amended commit keeps\nits old author date. The committer date is when the commit took its\ncurrent form.\n- **Shallow clones.** In a depth-1 checkout, `git log --format=%P` shows\nno parents for HEAD, because the merge commit is the shallow boundary.\nThe parent check reads `git cat-file -p HEAD`, which still lists them.\n- **Tooltip.** `default_index_html.ts` now shows `<date> committed by\n@user` only when there is a date, and `committed by @user` otherwise, so\na missing date never renders as `undefined`. An `index.html` already on\na user's GitHub Pages branch is not regenerated, so existing pages show\n`undefined committed by` for such entries until the file is recreated.\n- **README.** A short caveat, \"Pull request commit date\", explains where\nthe date comes from and what the warning means. The warning links to it.\n\n@henrikingo's comment pointed to the merge-commit approach: take the\ndate from the locally checked-out merge commit of the PR.\n\nFixes #327",
+          "timestamp": "2026-12-30T21:50:25+01:00",
+          "tree_id": "826203a8b0b36796a6d4bcf8c112375956abc047",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/f072976f2753933d7231da24a1e01cbe4b004567"
+        },
+        "date": 1798664080668,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Sample.Benchmarks.Fib10",
+            "value": 14.216603486181853,
+            "unit": "ns",
+            "range": "± 0.7801787098660766"
+          },
+          {
+            "name": "Sample.Benchmarks.Fib20",
+            "value": 25.921021167309053,
+            "unit": "ns",
+            "range": "± 1.1285076414354367"
           }
         ]
       }
