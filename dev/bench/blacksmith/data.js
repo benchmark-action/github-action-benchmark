@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798641663052,
+  "lastUpdate": 1798641752118,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -6232,6 +6232,42 @@ window.BENCHMARK_DATA = {
           {
             "name": "fib/20",
             "value": 22292,
+            "unit": "ns",
+            "extra": "gctime=0\nmemory=0\nallocs=0\nparams={\"samples\":10000,\"seconds\":5,\"time_tolerance\":0.05,\"overhead\":0,\"gcsample\":false,\"gctrial\":true,\"evals\":1,\"memory_tolerance\":0.01,\"evals_set\":false}"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "daniel-brauner@outlook.com",
+            "name": "Daniel Brauner",
+            "username": "LeFrosch"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2f8a6abee7f16846f32e5b17b6f01304c720e446",
+          "message": "fix: download button produces truncated or empty JSON (#371)\n\nThe dashboard's \"Download data as JSON\" button built a data: URL from the\nunencoded JSON (`'data:,' + JSON.stringify(...)`). Any `#` in the data, which\ncommit messages almost always contain, starts a URL fragment and cuts the file\noff there; `%` sequences are decoded as escapes, and large data hits URL length\nlimits, giving an empty file.\n\nThe button now puts the JSON in a Blob (application/json) and downloads it\nthrough an object URL, so the file is complete whatever it contains. The object\nURL is revoked a second after the download starts rather than in the same tick,\nbecause some browsers cancel the download if the URL is revoked immediately.\n\nExisting dashboards keep their old index.html: the action never overwrites it,\nso users get the fix by deleting index.html from their gh-pages branch and\nletting the next run recreate it.\n\n---------\n\nCo-authored-by: Chris Trzesniewski <k.trzesniewski@gmail.com>",
+          "timestamp": "2026-12-30T15:36:30+01:00",
+          "tree_id": "abc59c09617963f31ad895412dbd5cc73a24394d",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/2f8a6abee7f16846f32e5b17b6f01304c720e446"
+        },
+        "date": 1798641747946,
+        "tool": "julia",
+        "benches": [
+          {
+            "name": "fib/10",
+            "value": 182.39792899408283,
+            "unit": "ns",
+            "extra": "gctime=0\nmemory=0\nallocs=0\nparams={\"samples\":10000,\"seconds\":5,\"time_tolerance\":0.05,\"overhead\":0,\"gcsample\":false,\"gctrial\":true,\"evals\":676,\"memory_tolerance\":0.01,\"evals_set\":false}"
+          },
+          {
+            "name": "fib/20",
+            "value": 21800,
             "unit": "ns",
             "extra": "gctime=0\nmemory=0\nallocs=0\nparams={\"samples\":10000,\"seconds\":5,\"time_tolerance\":0.05,\"overhead\":0,\"gcsample\":false,\"gctrial\":true,\"evals\":1,\"memory_tolerance\":0.01,\"evals_set\":false}"
           }
