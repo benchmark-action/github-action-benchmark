@@ -1,3 +1,5 @@
+Before opening a pull request, read and follow CONTRIBUTING.md. Its contribution rules, including linking an accepted issue, apply to AI-assisted work.
+
 # Agent rules
 
 - Each file exports one function and is named after it, e.g. `parseToolOptions()` lives in `parseToolOptions.ts`.
