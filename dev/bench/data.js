@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798641425709,
+  "lastUpdate": 1798641428096,
   "entries": {
     "Rust Benchmark": [
       {
@@ -63671,6 +63671,42 @@ window.BENCHMARK_DATA = {
             "value": 15512.805043173359,
             "unit": "ns/iter",
             "extra": "iterations: 45051\ncpu: 15512.020510088567 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "daniel-brauner@outlook.com",
+            "name": "Daniel Brauner",
+            "username": "LeFrosch"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2f8a6abee7f16846f32e5b17b6f01304c720e446",
+          "message": "fix: download button produces truncated or empty JSON (#371)\n\nThe dashboard's \"Download data as JSON\" button built a data: URL from the\nunencoded JSON (`'data:,' + JSON.stringify(...)`). Any `#` in the data, which\ncommit messages almost always contain, starts a URL fragment and cuts the file\noff there; `%` sequences are decoded as escapes, and large data hits URL length\nlimits, giving an empty file.\n\nThe button now puts the JSON in a Blob (application/json) and downloads it\nthrough an object URL, so the file is complete whatever it contains. The object\nURL is revoked a second after the download starts rather than in the same tick,\nbecause some browsers cancel the download if the URL is revoked immediately.\n\nExisting dashboards keep their old index.html: the action never overwrites it,\nso users get the fix by deleting index.html from their gh-pages branch and\nletting the next run recreate it.\n\n---------\n\nCo-authored-by: Chris Trzesniewski <k.trzesniewski@gmail.com>",
+          "timestamp": "2026-12-30T15:36:30+01:00",
+          "tree_id": "abc59c09617963f31ad895412dbd5cc73a24394d",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/2f8a6abee7f16846f32e5b17b6f01304c720e446"
+        },
+        "date": 1798641422096,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "fib_10",
+            "value": 124.99359934186722,
+            "unit": "ns/iter",
+            "extra": "iterations: 5601299\ncpu: 124.98379179543888 ns\nthreads: 1"
+          },
+          {
+            "name": "fib_20",
+            "value": 15587.038793294147,
+            "unit": "ns/iter",
+            "extra": "iterations: 45214\ncpu: 15586.519971690188 ns\nthreads: 1"
           }
         ]
       }
