@@ -16,7 +16,7 @@ describe('readHeadCommitterDate()', () => {
     it('returns the trimmed committer date of HEAD', async () => {
         mockCmd.mockResolvedValue(`${GIT_DATE}\n`);
         A.equal(await readHeadCommitterDate(), GIT_DATE);
-        expect(mockCmd).toHaveBeenCalledWith([], 'log', '-1', '--format=%cI', 'HEAD');
+        expect(mockCmd).toHaveBeenCalledWith([], 'log', '-1', '--no-show-signature', '--format=%cI', 'HEAD');
     });
 
     it('rejects when git fails', async () => {
