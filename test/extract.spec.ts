@@ -36,7 +36,8 @@ const dummyGitHubContext = {
         owner: 'dummy',
         repo: 'repo',
     },
-    ref: 'abcd1234',
+    ref: 'refs/heads/main',
+    sha: 'abcd1234',
 };
 
 jest.mock('@actions/github', () => ({
@@ -358,7 +359,7 @@ describe('extractResult()', function () {
         A.deepEqual(commit, expectedCommit);
     });
 
-    it('collects the commit information from current head via REST API as fallback when githubToken is provided', async function () {
+    it('collects the commit information from the commit that triggered the run via REST API as fallback when only githubToken is provided', async function () {
         dummyGitHubContext.payload = {};
         dummyCommitData = {
             author: {

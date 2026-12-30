@@ -192,7 +192,7 @@ async function getCommitFromGitHubAPIRequest(githubToken: string, ref?: string):
     const { status, data } = await octocat.rest.repos.getCommit({
         owner: github.context.repo.owner,
         repo: github.context.repo.repo,
-        ref: ref ?? github.context.ref,
+        ref: ref ?? github.context.sha,
     });
 
     if (!(status === 200 || status === 304)) {

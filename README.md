@@ -432,9 +432,10 @@ GitHub API access token.
 #### `ref` (Optional)
 
 - Type: String
-- Default: N/A
+- Default: The commit that triggered the workflow
 
-Ref to use for reporting the commit
+Ref to use for reporting the commit when the event has no commit information, for example on
+`workflow_dispatch` or `schedule`
 
 #### `benchmark-commit` (Optional)
 
