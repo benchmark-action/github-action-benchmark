@@ -4,6 +4,7 @@ import { promises as fs } from 'fs';
 import * as cheerio from 'cheerio';
 import markdownit from 'markdown-it';
 import rimraf from 'rimraf';
+import * as core from '@actions/core';
 import { Config } from '../src/config';
 import { Benchmark } from '../src/extract';
 import { addIndexHtmlIfNeeded, DataJson, writeBenchmark } from '../src/write';
@@ -78,9 +79,8 @@ jest.mock('@actions/core', () => ({
     debug: () => {
         /* do nothing */
     },
-    warning: () => {
-        /* do nothing */
-    },
+    warning: jest.fn(),
+    notice: jest.fn(),
 }));
 jest.mock('@actions/github', () => ({
     get context() {
@@ -832,6 +832,21 @@ describe.each(['https://github.com', 'https://github.enterprise.corp'])('writeBe
                 error: undefined,
             },
         ];
+
+        it('reports a missing external JSON file as a notice, not a warning', async function () {
+            jest.mocked(core.notice).mockClear();
+            jest.mocked(core.warning).mockClear();
+            gitHubContext.payload.repository = savedRepository;
+
+            await writeBenchmark(
+                { commit: commit('current commit id'), date: lastUpdate, tool: 'cargo', benches: [bench('b', 1)] },
+                defaultCfg,
+            );
+
+            expect(core.notice).toHaveBeenCalledTimes(1);
+            expect(jest.mocked(core.notice).mock.calls[0][0]).toContain(`No benchmark data found at ${dataJson}`);
+            expect(core.warning).not.toHaveBeenCalled();
+        });
 
         it.each(normalCases)('$it', async function (t) {
             const { data, added, config, repoPayload, error, commitComment } = t;

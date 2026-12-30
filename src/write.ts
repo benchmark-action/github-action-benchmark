@@ -489,8 +489,9 @@ async function loadDataJson(jsonPath: string): Promise<DataJson> {
         core.debug(`Loaded external JSON file at ${jsonPath}`);
         return json;
     } catch (err) {
-        core.warning(
-            `Could not find external JSON file for benchmark data at ${jsonPath}. Using empty default: ${err}`,
+        core.debug(`Failed to load external JSON file at ${jsonPath}: ${err}`);
+        core.notice(
+            `No benchmark data found at ${jsonPath}; starting with empty data. This is expected on the first run; check external-data-json-path if it happens again.`,
         );
         return { ...DEFAULT_DATA_JSON };
     }
