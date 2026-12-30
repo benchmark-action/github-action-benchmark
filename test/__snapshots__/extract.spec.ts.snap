@@ -292,6 +292,55 @@ exports[`extractResult() extracts benchmark output from cargo - criterion_output
 }
 `;
 
+exports[`extractResult() extracts benchmark output from catch2 - catch2_output_minutes.txt 1`] = `
+{
+  "benches": [
+    {
+      "extra": "100 samples
+1 iterations",
+      "name": "Fibonacci 10",
+      "range": "± 16.061",
+      "unit": "ms",
+      "value": 700.121,
+    },
+    {
+      "extra": "100 samples
+2 iterations",
+      "name": "Fibonacci 20",
+      "range": "± 4.019",
+      "unit": "us",
+      "value": 30.137,
+    },
+    {
+      "extra": "100 samples
+1 iterations",
+      "name": "Mean in minutes",
+      "range": "± 12.5",
+      "unit": "s",
+      "value": 90,
+    },
+    {
+      "extra": "100 samples
+1 iterations",
+      "name": "Std dev in minutes",
+      "range": "± 75",
+      "unit": "s",
+      "value": 150,
+    },
+  ],
+  "commit": {
+    "author": null,
+    "committer": null,
+    "id": "123456789abcdef",
+    "message": "this is dummy",
+    "timestamp": "dummy timestamp",
+    "url": "https://github.com/dummy/repo",
+  },
+  "date": 1712131503296,
+  "tool": "catch2",
+}
+`;
+
 exports[`extractResult() extracts benchmark output from catch2 - catch2_output_v2.txt 1`] = `
 {
   "benches": [
