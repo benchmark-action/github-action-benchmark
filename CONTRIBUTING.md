@@ -1,6 +1,12 @@
 Contributing to github-action-benchmark
 =======================================
 
+## Before you open a pull request
+
+- **Link an accepted issue.** A pull request must reference an issue that is labelled `help wanted` or where a maintainer has agreed to the change. Unsolicited pull requests may be closed without review.
+- **You are responsible for what you submit.** You may use AI tools to help write code, but you remain responsible for understanding, testing, and verifying every change you submit. Do not submit unreviewed, low-quality, or irrelevant generated code.
+- **No mass submissions.** Do not mass-submit unrelated or low-quality AI-generated pull requests. We treat that as spam and may close the pull requests, block the contributor, and report the account.
+
 ## How to add new benchmark tool support
 
 Thank you for being interested in adding a support for new benchmarking tool.
