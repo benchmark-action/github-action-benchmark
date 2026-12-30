@@ -160,7 +160,8 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
             a.href = url;
             a.download = 'benchmark_data.json';
             a.click();
-            URL.revokeObjectURL(url);
+            // Some browsers cancel the download if the URL is revoked in the same tick.
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
           };
 
           // Prepare data points for charts
