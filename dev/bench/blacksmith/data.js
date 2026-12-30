@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798636568861,
+  "lastUpdate": 1798636571397,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -1868,6 +1868,44 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.000050493113880399616",
             "extra": "mean: 394.90435835915645 usec\nrounds: 2584"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ae90ed6fb8eed9aff7bd1c863f9880f0b5b0ca08",
+          "message": "fix: report a missing external JSON file as a notice (#193) (#412)\n\nA missing `external-data-json-path` file is now reported with\n`core.notice` instead of `core.warning`. The message says the empty\nstart is expected on the first run and points at the input if it recurs.\nThe underlying error moves to `core.debug`. Behaviour is otherwise\nunchanged: the action still starts from empty data.\n\nWhy: the file is always absent on a first run, so a warning annotation\nis noise. It is a notice and not `core.info` so that it stays visible as\nan annotation. A wrong path therefore still surfaces on later runs.\n\nTrade-off: a notice is still an annotation on the run, just a less\nalarming one.\n\nFixes #193\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801217228&installation_model_id=459970&pr_number=412&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F412&variant=prove_it_works&signature=3114fd9c10221fbb41ea5fb3a6d0c6a99b0b48d92bc78cede0b25998bdf38326\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-light.svg\"><img\nalt=\"Prove it works\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark-3x.png\"\nwidth=\"129\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/412?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-30T14:15:13+01:00",
+          "tree_id": "4352c7632e11036f0ad2c9aa3783dbf3c0aaf827",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/ae90ed6fb8eed9aff7bd1c863f9880f0b5b0ca08"
+        },
+        "date": 1798636566467,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "bench.py::test_fib_10",
+            "value": 304867.1805956547,
+            "unit": "iter/sec",
+            "range": "stddev: 7.124416563394583e-7",
+            "extra": "mean: 3.2801169284479323 usec\nrounds: 143823"
+          },
+          {
+            "name": "bench.py::test_fib_20",
+            "value": 2531.365557425089,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000009398797306511636",
+            "extra": "mean: 395.04369373548815 usec\nrounds: 2586"
           }
         ]
       }
