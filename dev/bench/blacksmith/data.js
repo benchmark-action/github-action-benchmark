@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798638883856,
+  "lastUpdate": 1798638905529,
   "repoUrl": "https://github.com/benchmark-action/github-action-benchmark",
   "entries": {
     "Rust Benchmark (Blacksmith)": [
@@ -3520,6 +3520,36 @@ window.BENCHMARK_DATA = {
           {
             "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
             "value": 4727697022.370603,
+            "unit": "ops/s",
+            "extra": "iterations: 3\nforks: 1\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c673e062078b14f66481365bd86639e24ff0bcf7",
+          "message": "docs: fix stale and wrong statements in README and action.yml (#411)\n\nCorrects statements in the README and `action.yml` that no longer match\nthe code. Fixes only: no sections are moved or added beyond one missing\ninput entry, so a later restructure can be a pure move.\n\n## Fixes\n\n**Pull request support**\n- Comment features now say that on `pull_request` events the comment\ngoes on the pull request (a PR review, `src/write.ts` →\n`leavePRComment`), and that this needs `pull-requests: write`.\n- Removed \"Support pull requests\" from Future work.\n- The \"do not run on pull requests\" advice is narrowed to what matters:\nnever push the GitHub Pages branch (`auto-push` or a manual push) from a\npull request. Caveat heading is now \"Push only from your branches\".\n\n**Inputs**\n- Added the missing `summary-always` entry.\n- `name`, `gh-pages-branch`, `benchmark-data-dir-path` are no longer\nmarked Required, in the README and in `action.yml`. They all have\ndefaults; the action reads them with `core.getInput` without `required`,\nand the runner does not enforce `required`, so behaviour does not\nchange.\n- `name` must be *unique* per benchmark suite, not \"identical\" (README\nand `action.yml`).\n- `github-token`: says when it is required (`auto-push`,\n`comment-always`, `comment-on-alert`, `gh-repository`, and events\nwithout a `head_commit`/`pull_request` payload such as `schedule`),\nmatching `src/config.ts` and `getCommit` in `src/extract.ts`.\n- `gh-repository`: `gh-token` → `github-token`, and dropped the claim\nthat the token can be omitted; `src/config.ts` rejects `gh-repository`\nwithout it.\n- `auto-push` now points to \"Charts on GitHub Pages\", not \"Commit\ncomment\".\n- `action.yml`: `tool` list adds `jmh` and `benchmarkluau` (already in\n`action-types.yml` and the code); `github-token` no longer claims a PAT\nis needed for public repositories. Both show on the Marketplace.\n\n**Examples**\n- Cache example and `minimal.yml`: the static key `${{ runner.os\n}}-benchmark` is written once and never updated, because `actions/cache`\ndoes not overwrite an existing key. Now a per-commit key with\n`restore-keys`, so each run restores the latest data and saves a new\nentry. Removed the trailing comment announcing a step that did not\nexist.\n- `actions/checkout@v7`, `actions/setup-go@v7`, `actions/cache@v6` in\nthe examples, matching the repo's workflows and the current releases.\n- Manual push uses `git push origin gh-pages:gh-pages` with the checkout\ncredentials instead of putting the token in a URL.\n- Units typo: \"iter/ns\" → \"ns/iter\".\n- Custom tool names written as `customBiggerIsBetter` /\n`customSmallerIsBetter`.\n- `@rhysd` → `@ktrz` as the example cc user.\n\n**Links**\n- Luau: link moved to `luau-lang/luau`; \"Coming soon\" and the `#` link\nreplaced by \"supported, no example yet\".\n- Catch2 setup link → `examples/catch2/README.md`; added Catch2 v2 and\nCriterion.rs, which have example READMEs (JMH has none, so no link).\n- `[BenchmarkTools.jl]` → `JuliaCI/BenchmarkTools.jl` (was\n`BaseBenchmarks.jl`).\n- Benchmark.Net workflow link → `benchmark-action`.\n\n## Not changed on purpose\n- Which tools are bigger- or smaller-is-better and the alert-direction\nwording: being rewritten in #365.\n- Screenshots hosted in `rhysd/ss`: separate PR.\n\n## Risks\n- `minimal.yml` cache keys change, so the first run after merge restores\nnothing for the minimal example. The old entry had not been updated\nsince its first save, so no real history is lost.\n- `required: false` on three inputs only changes metadata shown on the\nMarketplace and in editors.\n\nThanks to @miparnisari (#198: per-commit cache key, `@ktrz` example\nuser).\n\n**When squash-merging, keep the `Co-authored-by` trailers in the commit\nmessage.**\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801214570&installation_model_id=459970&pr_number=411&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F411&variant=show_it_working&signature=8950e670b8129d44ca746a63b8d622c29b6d67db816773fcb454ab63882b41b7\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-light.svg\"><img\nalt=\"Show it working\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-show-it-working-v2-dark-3x.png\"\nwidth=\"140\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/411?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->\n\nCo-authored-by: Maria Ines Parnisari <maria.inesparnisari@okta.com>",
+          "timestamp": "2026-12-30T14:52:41+01:00",
+          "tree_id": "468afde8544c5401522aacd6798c237c57b60e5c",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/c673e062078b14f66481365bd86639e24ff0bcf7"
+        },
+        "date": 1798638901501,
+        "tool": "jmh",
+        "benches": [
+          {
+            "name": "org.openjdk.jmh.samples.JMHSample_01_HelloWorld.wellHelloThere",
+            "value": 4824418120.373482,
             "unit": "ops/s",
             "extra": "iterations: 3\nforks: 1\nthreads: 1"
           }
