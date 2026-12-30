@@ -154,11 +154,14 @@ export const DEFAULT_INDEX_HTML = String.raw`<!DOCTYPE html>
 
           // Render footer
           document.getElementById('dl-button').onclick = () => {
-            const dataUrl = 'data:,' + JSON.stringify(data, null, 2);
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = dataUrl;
+            a.href = url;
             a.download = 'benchmark_data.json';
             a.click();
+            // Some browsers cancel the download if the URL is revoked in the same tick.
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
           };
 
           // Prepare data points for charts
