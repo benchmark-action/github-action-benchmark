@@ -502,6 +502,17 @@ For example, if we now get `150 ns/iter` and previously got `100 ns/iter`, it ge
 If the current benchmark result is worse than previous exceeding the threshold, an alert will happen.
 See `comment-on-alert` and `fail-on-alert` also.
 
+##### Which direction is worse
+
+Whether a bigger or a smaller value is worse depends on the unit of each result, for every tool:
+
+- A rate, i.e. a unit per time such as `ops/s`, `ops/ms`, `iter/sec` or `MB/s`, is bigger-is-better:
+  a drop is a regression.
+- A time such as `ns`, `ms`, `ns/iter` or `ns/op` is smaller-is-better: an increase is a regression.
+- `customBiggerIsBetter` and `customSmallerIsBetter` always use the direction in their name, whatever the unit.
+- Any other unit, such as `B/op` or `allocs/op`, uses the tool's default: bigger-is-better for `pytest` and
+  `benchmarkjs`, smaller-is-better for the rest.
+
 #### `comment-on-alert` (Optional)
 
 - Type: Boolean

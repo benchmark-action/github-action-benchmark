@@ -10,6 +10,7 @@ import { DEFAULT_INDEX_HTML } from './default_index_html';
 import { leavePRComment } from './comment/leavePRComment';
 import { leaveCommitComment } from './comment/leaveCommitComment';
 import { addBenchmarkEntry } from './addBenchmarkEntry';
+import { isBiggerBetter } from './direction/isBiggerBetter';
 
 export type BenchmarkSuites = { [name: string]: Benchmark[] };
 export interface DataJson {
@@ -58,35 +59,6 @@ export async function addIndexHtmlIfNeeded(additionalGitArguments: string[], dir
     await fs.writeFile(indexHtmlFullPath, DEFAULT_INDEX_HTML, 'utf8');
     await git.cmd(additionalGitArguments, 'add', indexHtmlRelativePath);
     console.log('Created default index.html at', indexHtmlFullPath);
-}
-
-function biggerIsBetter(tool: ToolType): boolean {
-    switch (tool) {
-        case 'cargo':
-            return false;
-        case 'go':
-            return false;
-        case 'benchmarkjs':
-            return true;
-        case 'benchmarkluau':
-            return false;
-        case 'pytest':
-            return true;
-        case 'googlecpp':
-            return false;
-        case 'catch2':
-            return false;
-        case 'julia':
-            return false;
-        case 'jmh':
-            return false;
-        case 'benchmarkdotnet':
-            return false;
-        case 'customBiggerIsBetter':
-            return true;
-        case 'customSmallerIsBetter':
-            return false;
-    }
 }
 
 interface Alert {
@@ -559,7 +531,5 @@ async function handleSummary(benchName: string, currBench: Benchmark, prevBench:
 function getRatio(tool: ToolType, prev: BenchmarkResult, current: BenchmarkResult) {
     if (prev.value === 0 && current.value === 0) return 1;
 
-    return biggerIsBetter(tool)
-        ? prev.value / current.value // e.g. current=100, prev=200
-        : current.value / prev.value; // e.g. current=200, prev=100
+    return isBiggerBetter(tool, current.unit) ? prev.value / current.value : current.value / prev.value;
 }
