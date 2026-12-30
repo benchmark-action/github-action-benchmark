@@ -67,6 +67,12 @@ describe('getPullRequestCommitTimestamp()', () => {
         );
     });
 
+    it('returns undefined and warns when HEAD is a single-parent child of the pull request head', async () => {
+        git = { head: MERGE_SHA, parents: [HEAD_SHA], date: GIT_DATE, fails: false };
+        A.equal(await getPullRequestCommitTimestamp(HEAD_SHA), undefined);
+        expect(mockWarning).toHaveBeenCalledTimes(1);
+    });
+
     it('returns undefined without a warning when git fails', async () => {
         git.fails = true;
         A.equal(await getPullRequestCommitTimestamp(HEAD_SHA), undefined);

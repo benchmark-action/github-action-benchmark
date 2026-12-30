@@ -7,7 +7,11 @@ export async function classifyHeadCommit(
 ): Promise<{ kind: 'pull-request' } | { kind: 'other'; sha: string } | { kind: 'unknown' }> {
     try {
         const sha = (await cmd([], 'rev-parse', 'HEAD')).trim();
-        if (sha === prHeadSha || (await readParents()).includes(prHeadSha)) {
+        if (sha === prHeadSha) {
+            return { kind: 'pull-request' };
+        }
+        const parents = await readParents();
+        if (parents.length >= 2 && parents.includes(prHeadSha)) {
             return { kind: 'pull-request' };
         }
         return { kind: 'other', sha };
