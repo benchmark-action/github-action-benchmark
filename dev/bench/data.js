@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798664328273,
+  "lastUpdate": 1798664339353,
   "entries": {
     "Rust Benchmark": [
       {
@@ -80235,6 +80235,42 @@ window.BENCHMARK_DATA = {
             "value": 37.822159606218335,
             "unit": "ns",
             "range": "± 0.21055491010625996"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "k.trzesniewski@gmail.com",
+            "name": "Chris Trześniewski",
+            "username": "ktrz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "110921f6f959c90e8facb7409ba551b8231c2b6e",
+          "message": "ci: run the Blacksmith example jobs in parallel (#422)\n\n## What\n\nThe Blacksmith job in each example workflow no longer waits for the\nGitHub-hosted job (`needs: benchmark` removed). Its `if:` drops\n`!cancelled()`, which only existed so the job would still run after a\nfailed `needs` job, leaving `github.event_name != 'pull_request'`.\n\n## Why this is safe\n\n- The action already retries a rejected auto-push to gh-pages (fetch,\nre-apply, up to 10 attempts), so two jobs pushing at once are handled.\n- The two series write to separate `benchmark-data-dir-path` and `name`\nvalues, so they do not touch the same data.\n- No other job in these workflows depended on the chain.\n\n## Trade-offs\n\n- Concurrent pushes now exercise the retry path, so retry messages may\nshow up in the logs.\n- A push that fails all retries turns the job red.\n\n## Benefit\n\nWall time per workflow is the slower of the two jobs instead of their\nsum.\n\nThe Blacksmith jobs are skipped on `pull_request`, so the parallel push\npath only runs after merge.\n\n<!-- codesmith:footer -->\n---\n<a\nhref=\"https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1801255867&installation_model_id=459970&pr_number=422&ref=codesmith_pr_footer&repository=benchmark-action%2Fgithub-action-benchmark&return_to=https%3A%2F%2Fgithub.com%2Fbenchmark-action%2Fgithub-action-benchmark%2Fpull%2F422&variant=prove_it_works&signature=410914da526648fbd64aef9c8d3f3a13ca5378fe4321ce297c46a8a54b185264\"><picture><source\nmedia=\"(prefers-color-scheme: dark)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark.svg\"><source\nmedia=\"(prefers-color-scheme: light)\"\nsrcset=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-light.svg\"><img\nalt=\"Prove it works\"\nsrc=\"https://pr-comments-assets.blacksmith.sh/codesmith/proof-prove-it-works-v2-dark-3x.png\"\nwidth=\"129\" height=\"28\"></picture></a>\n<sup><a\nhref=\"https://app.blacksmith.sh/benchmark-action/codesmith/github-action-benchmark/pr/422?autoLogin=true&ref=codesmith_pr_footer\">Open\nin [code]smith</a> · Need help on this PR? Tag\n<code>@codesmith-bot</code> with what you need.</sup>\n\n<!-- codesmith:autofix:disabled -->\n<!-- /codesmith:footer -->",
+          "timestamp": "2026-12-30T21:57:02+01:00",
+          "tree_id": "a34ee416993b2efd3388aa5e5e7e6304ba46122d",
+          "url": "https://github.com/benchmark-action/github-action-benchmark/commit/110921f6f959c90e8facb7409ba551b8231c2b6e"
+        },
+        "date": 1798664331105,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Sample.Benchmarks.Fib10",
+            "value": 22.159265388335502,
+            "unit": "ns",
+            "range": "± 0.11079992534601958"
+          },
+          {
+            "name": "Sample.Benchmarks.Fib20",
+            "value": 43.57708696808134,
+            "unit": "ns",
+            "range": "± 0.0812088943614536"
           }
         ]
       }
