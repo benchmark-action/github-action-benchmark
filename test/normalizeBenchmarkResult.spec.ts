@@ -127,6 +127,18 @@ describe('normalizeBenchmarkResult', () => {
         });
     });
 
+    it.each([
+        ['ms', '2.5e-2', '25'],
+        ['us', '2.50', '2.50'],
+        ['ms', 'stddev: 2', 'stddev: 2'],
+        ['ms', '1e500', '1e500'],
+        ['ms', '1e308', '1e308'],
+    ])('handles custom range %s %s when storing microseconds', (unit, range, expected) => {
+        const previous = { name: 'Bench', value: 1, unit: 'us' };
+        const current = { name: 'Bench', value: 1, unit, range };
+        expect(normalizeBenchmarkResult(previous, current).range).toBe(expected);
+    });
+
     describe('without range', () => {
         it('normalize smaller when new unit is larger', () => {
             expect(

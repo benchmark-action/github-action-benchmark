@@ -3,6 +3,12 @@ export function extractRangeInfo(range: string | undefined): { prefix: string; v
         return undefined;
     }
 
+    // Custom benchmarks can supply an absolute range without a ± prefix.
+    if (/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(range.trim())) {
+        const value = Number(range);
+        return Number.isFinite(value) ? { prefix: '', value } : undefined;
+    }
+
     const matches = range.match(/(?<prefix>(\+-|±)\s*)(?<value>\d.*)/);
 
     if (!matches || !matches.groups) {

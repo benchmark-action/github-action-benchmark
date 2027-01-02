@@ -1,20 +1,19 @@
-import { Benchmark } from './extract';
+import { Benchmark, BenchmarkResult } from './extract';
 import { normalizeBenchmarkResult } from './normalizeBenchmarkResult';
 
-export function normalizeBenchmark(prevBench: Benchmark | null, currentBench: Benchmark): Benchmark {
-    if (!prevBench) {
-        return currentBench;
+export function normalizeBenchmark(history: Benchmark[], currentBench: Benchmark): Benchmark {
+    const pending = new Set(currentBench.benches.map((result) => result.name));
+    const latest = new Map<string, BenchmarkResult>();
+    for (let i = history.length - 1; i >= 0 && pending.size > 0; i--) {
+        for (const result of history[i].benches) {
+            if (pending.delete(result.name)) {
+                latest.set(result.name, result);
+            }
+        }
     }
 
     return {
         ...currentBench,
-        benches: currentBench.benches
-            .map((currentBenchResult) => ({
-                currentBenchResult,
-                prevBenchResult: prevBench.benches.find((result) => result.name === currentBenchResult.name),
-            }))
-            .map(({ currentBenchResult, prevBenchResult }) =>
-                normalizeBenchmarkResult(prevBenchResult, currentBenchResult),
-            ),
+        benches: currentBench.benches.map((result) => normalizeBenchmarkResult(latest.get(result.name), result)),
     };
 }
